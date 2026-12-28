@@ -39,6 +39,17 @@ Never commit `.env.local`, a private key, or a service-role key. The browser doe
 
 ### Deploy contracts
 
+**Recommended with Rabby:** open `/deploy`, connect to Base Sepolia, and approve the two contract creations in the wallet. The page checks receipts and produces the public Vercel values. No private-key export is required. See [the Rabby deployment guide](docs/RABBY_DEPLOYMENT.md).
+
+To regenerate or check the committed browser deployment inputs:
+
+```sh
+npm run prepare:deployment
+npm run check:deployment
+```
+
+The CLI below remains an alternative for maintainers who already manage a dedicated testnet deployment key.
+
 Use a dedicated testnet wallet with Base Sepolia gas. No real assets are required.
 
 ```sh

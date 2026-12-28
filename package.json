@@ -10,7 +10,9 @@
     "test:contracts": "hardhat test",
     "compile:contracts": "hardhat compile",
     "deploy:contracts": "hardhat run scripts/deploy.cjs --network baseSepolia",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare:deployment": "node scripts/export-deployment.cjs",
+    "check:deployment": "node scripts/export-deployment.cjs --check"
   },
   "dependencies": {
     "@fontsource/outfit": "^5.2.0",
