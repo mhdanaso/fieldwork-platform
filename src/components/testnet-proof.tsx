@@ -7,8 +7,8 @@ const receipts = [
 ];
 
 export function TestnetProof() {
-  return <section className="testnet-proof page-container" aria-labelledby="testnet-proof-title">
-    <div className="proof-heading">
+  return <section id="on-record" className="testnet-proof page-container" aria-labelledby="testnet-proof-title">
+    <div className="proof-heading" data-reveal>
       <div><p className="section-kicker">Completed on Base Sepolia</p><h2 id="testnet-proof-title">An agreement.<br />A record you can inspect.</h2></div>
       <div className="proof-context"><p>Two completed test runs, from deposit to resolution. Read the contract records without connecting a wallet.</p><Link href="/live" className="underlined-link">Open the testnet workspace <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
     </div>

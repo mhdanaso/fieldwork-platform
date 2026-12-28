@@ -1,6 +1,6 @@
 # Fieldwork design system
 
-Status: implemented visual direction for the December 30 release. The shipped styles are in `src/app/globals.css`; review desktop and mobile screens against the intent below when making changes.
+Status: implemented visual direction for the December 30 release, refined on December 29. Read [REFINEMENT.md](REFINEMENT.md) for the current glass navigation, composition, and motion decisions. `src/app/globals.css` supplies the application layout; `src/app/studio.css` supplies the current visual layer.
 
 ## Identity
 
@@ -8,7 +8,7 @@ Fieldwork is a small creative community for independent professionals. Membershi
 
 Primary job: help a person understand the opportunity, the people, the agreement, and the next action.
 
-Working headline: **Independent work, with people you know.**
+Current headline: **Good work. Better company.**
 Primary actions: **Explore projects** and **Post a project**. The example action is **Explore an example**. Transaction buttons describe their consequence: **Deposit test tokens**, **Submit delivery**, **Approve payment**, **Open dispute**.
 
 ## Skill findings and editorial decisions
@@ -21,9 +21,10 @@ The automated default indigo palette and editorial font suggestion were too gene
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| Chalk | #F5F7F5 | Canvas and quiet negative space |
+| Chalk | #F6F7F3 | Canvas and quiet negative space |
 | Paper | #FFFFFF | Document surfaces and dialogs |
-| Marine | #193A36 | Primary text, navigation, strong anchors |
+| Forest | #183F38 | Primary text, navigation, strong anchors |
+| Pale leaf | #E4ECCD | Studio surface and selected controls |
 | Work blue | #3154D5 | Primary actions and interactive emphasis |
 | Confirmed teal | #26745D | Confirmed funding and completed actions |
 | Review amber | #98652B | Review deadlines and attention states |
@@ -36,7 +37,7 @@ Derive subtle surface/border tints from this palette. Add a semantic destructive
 - Work Sans, weights 400–600: body, forms, navigation, and activity.
 - Use tabular numerals for amounts and dates, not a monospace font for every label.
 - Body: 16px baseline, about 1.5 line height. Keep reading widths below approximately 75 characters.
-- Heading scale: approximately 48–64px desktop hero, 36–40px mobile hero, 28–32px page heading, 20–24px section heading. Adapt to actual text wrapping.
+- Heading scale: approximately 64–90px desktop hero, 43–61px small-phone hero, 42–65px page heading, and 25–49px supporting headings. Adapt to actual text wrapping.
 - Spacing scale: 4, 8, 12, 16, 24, 32, 48, 64, 96px. Use denser spacing for transaction history and more space for briefs.
 - Sentence case, precise labels, and visible field labels. No decorative numbering unless it represents an actual sequence.
 

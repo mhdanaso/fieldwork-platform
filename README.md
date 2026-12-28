@@ -121,6 +121,8 @@ Contract details:
 
 Fonts are bundled locally through Fontsource. Project identity artwork is original HTML/CSS; example people and businesses are fictional. No third-party portrait or stock-photo downloads are required.
 
+The interface uses a light creative-studio theme with a floating glass navigation bar, a keyboard-accessible mobile menu, native smooth scrolling, and restrained motion with reduced-motion and reduced-transparency support. The [visual refinement notes](design-system/fieldwork/REFINEMENT.md) describe the material, typography, and layout choices.
+
 ## Verification
 
 ```sh

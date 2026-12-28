@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { ArrowUpRight, ArrowRight, Menu, X, Bookmark, Check, Plus, MoveUpRight, Sparkles, ShieldCheck, CircleHelp } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname } from "next/navigation";
 import { useRoom } from "./room-provider";
@@ -12,8 +12,68 @@ export function Logo({ light = false }: { light?: boolean }) {
 }
 export function Header() {
   const [menu, setMenu] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [indicator, setIndicator] = useState({ x: 0, width: 0 });
+  const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
-  return <header className="site-header"><div className="header-inner"><Logo /><nav className="desktop-nav" aria-label="Main navigation"><Link className={pathname === "/projects" ? "active" : ""} href="/projects">Find a project</Link><Link className={pathname === "/people" ? "active" : ""} href="/people">Meet the people</Link><Link href="/#how-it-works">How it works</Link><Link className={pathname === "/live" ? "active" : ""} href="/live">Testnet workspace</Link></nav><div className="header-actions"><Link href="/workspace" className="text-button desktop-only">My workspace</Link><Link href="/projects/new" className="button button-dark header-cta">Post a project <Plus size={15} aria-hidden="true" /></Link><button className="icon-button mobile-menu" onClick={() => setMenu(!menu)} aria-label={menu ? "Close navigation" : "Open navigation"} aria-expanded={menu}>{menu ? <X size={22} /> : <Menu size={22} />}</button></div></div>{menu && <nav className="mobile-nav" aria-label="Mobile navigation">{[["/projects", "Find a project"], ["/people", "Meet the people"], ["/workspace", "My workspace"], ["/live", "Try the testnet"]].map(([href, label]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}<ArrowUpRight size={17} /></Link>)}</nav>}</header>;
+  const links = [
+    { href: "/projects", label: "Find a project", active: pathname.startsWith("/projects") },
+    { href: "/people", label: "Meet the people", active: pathname.startsWith("/people") },
+    { href: "/#how-it-works", label: "How it works", active: false },
+    { href: "/live", label: "Testnet workspace", active: pathname.startsWith("/live") }
+  ];
+  const position = useCallback((link: HTMLElement | null) => {
+    const parent = nav.current;
+    if (!parent || !link) { setIndicator(current => ({ ...current, width: 0 })); return; }
+    const parentBounds = parent.getBoundingClientRect();
+    const bounds = link.getBoundingClientRect();
+    setIndicator({ x: bounds.left - parentBounds.left, width: bounds.width });
+  }, []);
+  const restoreIndicator = useCallback(() => position(nav.current?.querySelector<HTMLElement>('[aria-current="page"]') || null), [position]);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      if (!frame) frame = requestAnimationFrame(() => { setScrolled(window.scrollY > 24); frame = 0; });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => { window.removeEventListener("scroll", update); cancelAnimationFrame(frame); };
+  }, []);
+  useEffect(() => {
+    restoreIndicator();
+    const resize = new ResizeObserver(restoreIndicator);
+    if (nav.current) resize.observe(nav.current);
+    let active = true;
+    void document.fonts.ready.then(() => { if (active) restoreIndicator(); });
+    return () => { active = false; resize.disconnect(); };
+  }, [pathname, restoreIndicator]);
+  return <header className={`site-header ${scrolled ? "is-scrolled" : ""}`}>
+    <div className="header-inner">
+      <Logo />
+      <nav ref={nav} className="desktop-nav" aria-label="Main navigation" onMouseLeave={restoreIndicator} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) restoreIndicator(); }}>
+        <span className="glass-nav-indicator" aria-hidden="true" style={{ transform: `translateX(${indicator.x}px) scaleX(${indicator.width / 100})`, opacity: indicator.width ? 1 : 0 }} />
+        {links.map(link => <Link key={link.href} href={link.href} className={link.active ? "active" : ""} aria-current={link.active ? "page" : undefined} onMouseEnter={event => position(event.currentTarget)} onFocus={event => position(event.currentTarget)}>{link.label}</Link>)}
+      </nav>
+      <div className="header-actions">
+        <Link href="/workspace" className="text-button desktop-only">My workspace</Link>
+        <Link href="/projects/new" className="button button-dark header-cta">Post a project <Plus size={15} aria-hidden="true" /></Link>
+        <Dialog.Root open={menu} onOpenChange={setMenu}>
+          <Dialog.Trigger asChild><button type="button" className="icon-button mobile-menu" aria-label={menu ? "Close navigation" : "Open navigation"} aria-expanded={menu}><Menu size={22} aria-hidden="true" /></button></Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="nav-overlay" />
+            <Dialog.Content className="mobile-nav-panel">
+              <div className="mobile-nav-top"><Logo /><Dialog.Close asChild><button type="button" className="icon-button" aria-label="Close navigation"><X size={22} aria-hidden="true" /></button></Dialog.Close></div>
+              <Dialog.Title>Find your place.</Dialog.Title>
+              <Dialog.Description>Good projects, independent people, and a clearer way to work together.</Dialog.Description>
+              <nav className="mobile-nav" aria-label="Mobile navigation">{[["/projects", "Find a project"], ["/people", "Meet the people"], ["/workspace", "My workspace"], ["/live", "Try the testnet"]].map(([href, label]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}</nav>
+              <Link className="button button-dark" href="/projects/new" onClick={() => setMenu(false)}>Bring a project <Plus size={17} aria-hidden="true" /></Link>
+              <p className="mobile-nav-note">Independent, together.</p>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
+      </div>
+    </div>
+  </header>;
 }
 export function Footer() {
   return <footer className="footer"><div className="footer-top"><div><Logo /><p>A little room for good work.</p></div><div className="footer-links"><Link href="/projects">Projects</Link><Link href="/people">People</Link><Link href="/live">Testnet workspace <ArrowUpRight size={14} /></Link><Link href="/about">About & project notes</Link><a href="https://github.com/mhdanaso/fieldwork-platform" target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} aria-hidden="true" /></a></div></div><div className="footer-bottom"><span>Independent, together.</span><span>A working prototype. Example content is fictional.</span><span>Made with intention. © {new Date().getFullYear()}</span></div></footer>;

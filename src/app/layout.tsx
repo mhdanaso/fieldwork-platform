@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource/outfit/400.css";
 import "@fontsource/outfit/500.css";
 import "@fontsource/outfit/600.css";
@@ -7,6 +7,8 @@ import "@fontsource/work-sans/400.css";
 import "@fontsource/work-sans/500.css";
 import "@fontsource/work-sans/600.css";
 import "./globals.css";
+import "./studio.css";
+import { SiteEffects } from "@/components/site-effects";
 import { RoomProvider } from "@/components/room-provider";
 
 export const metadata: Metadata = {
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: { title: "Fieldwork — Independent, together.", description: "Good work starts with good company. A community for independent people.", type: "website" }
 };
+export const viewport: Viewport = { themeColor: "#f6f7f3", colorScheme: "light" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-scroll-behavior="smooth"><body><a className="skip-link" href="#main">Skip to content</a><RoomProvider>{children}</RoomProvider></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body><a className="skip-link" href="#main">Skip to content</a><RoomProvider>{children}<SiteEffects /></RoomProvider></body></html>;
 }

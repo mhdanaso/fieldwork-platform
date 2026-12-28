@@ -47,11 +47,12 @@ Selecting a collaborator is a database action. It does not create or fund an on-
 | --- | --- |
 | Production build and TypeScript | Passed |
 | Contract regression tests | 17 passed |
-| Local browser regression tests | 13 passed |
+| Local browser regression tests | 16 passed, including mobile-menu focus and reduced motion |
 | Browser deployment inputs match compiled contracts | Passed |
 | Production payment and refund receipts, without wallet/login | Both passed |
 | Public receipt layout at 375px | No horizontal overflow |
 | Homepage layout at 375, 768, 900, and 1440px | No horizontal overflow |
+| Redesigned key routes at 320, 768, 1024, and 1440px | No horizontal overflow |
 | Production Supabase public reads and anonymous request denial | Passed |
 | Authenticated community application and selection workflow | Manual check pending |
 
