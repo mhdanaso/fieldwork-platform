@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+.vercel/
+coverage/
+artifacts/
+cache/
+test-results/
+playwright-report/
+*.tsbuildinfo
+deployments/*.json
+!deployments/.gitkeep

@@ -1,0 +1,21 @@
+import type { Metadata } from "next";
+import "@fontsource/outfit/400.css";
+import "@fontsource/outfit/500.css";
+import "@fontsource/outfit/600.css";
+import "@fontsource/outfit/700.css";
+import "@fontsource/work-sans/400.css";
+import "@fontsource/work-sans/500.css";
+import "@fontsource/work-sans/600.css";
+import "./globals.css";
+import { RoomProvider } from "@/components/room-provider";
+
+export const metadata: Metadata = {
+  title: { default: "Fieldwork — Independent, together.", template: "%s | Fieldwork" },
+  description: "A considered space for independent people to find good projects, make clear agreements, and do meaningful work together.",
+  applicationName: "Fieldwork",
+  robots: { index: true, follow: true },
+  openGraph: { title: "Fieldwork — Independent, together.", description: "Good work starts with good company. A community for independent people.", type: "website" }
+};
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en"><body><a className="skip-link" href="#main">Skip to content</a><RoomProvider>{children}</RoomProvider></body></html>;
+}

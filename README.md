@@ -1,0 +1,144 @@
+# Fieldwork
+
+A community workspace for independent people to find projects, establish clear agreements, deliver work, and inspect testnet settlement records.
+
+**Status:** active development for a December 30 community-competition submission. Product name confirmed: Fieldwork. Suggested repository: fieldwork-platform. This is a testnet prototype, not audited financial software.
+
+![Fieldwork landing page](docs/screenshots/home-desktop.png)
+
+## Try it locally
+
+Requires Node.js 22.16 or newer and npm.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:3000. The clearly labeled example community works without external credentials. It includes searchable briefs, saved projects, profiles, a local brief builder, and an agreement-to-receipt walkthrough.
+
+Example changes stay in browser storage. Reset them from **My workspace → Reset the example**. Example balances are not on-chain transactions or monetary assets.
+
+## Actual testnet integration
+
+The `/live` workspace contains separate, actual wallet/contract interactions. It never substitutes example data for a failed network request. Public verification lives at `/live/receipt/[agreementId]` and requires no wallet.
+
+Copy `.env.example` to `.env.local` and configure the integrations you need:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public anon/publishable key, protected by RLS |
+| `NEXT_PUBLIC_BASE_RPC_URL` | Base Sepolia JSON-RPC endpoint |
+| `NEXT_PUBLIC_ESCROW_ADDRESS` | Deployed `FieldworkEscrow` contract |
+| `NEXT_PUBLIC_TOKEN_ADDRESS` | Deployed `FieldworkTestToken` contract |
+| `BASE_SEPOLIA_RPC_URL` | RPC used by the contract deployment script |
+| `DEPLOYER_PRIVATE_KEY` | Server-only, dedicated testnet deployment key |
+
+Never commit `.env.local`, a private key, or a service-role key. The browser does not require a Supabase service-role key. Wallet connection alone does not authenticate database access.
+
+### Deploy contracts
+
+Use a dedicated testnet wallet with Base Sepolia gas. No real assets are required.
+
+```sh
+npm run test:contracts
+npm run deploy:contracts
+```
+
+The deployment script prints public contract configuration and writes an ignored local deployment record. Set the resulting public addresses in the web application's environment and rebuild. `FIELDTEST` is freely claimed once per address and has no monetary value.
+
+The compiler uses the installed `solc` package, so compiler downloads are not required during checks.
+
+### Configure live community data
+
+1. Create a Supabase project and enable Ethereum Web3 authentication.
+2. Apply `supabase/migrations/001_community.sql` once in the SQL editor or through migrations.
+3. Configure the application origin in Supabase Auth; set the public environment variables.
+4. Sign in from `/live`, then open **Live community**.
+
+The live community supports authenticated profile editing, public briefs, private work requests, and owner-only collaborator selection. Listing a project or selecting a member does not create or fund an on-chain agreement. Participants separately confirm payment addresses and create the accepted contract.
+
+The migration enables row-level policies and restricts column updates. A platform profile or database role cannot confer authority over deposited assets.
+
+## Agreement workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Proposed: Client creates fixed terms
+    Proposed --> Accepted: Professional accepts
+    Accepted --> Funded: Client deposits exact amount
+    Funded --> Submitted: Professional commits delivery
+    Submitted --> Settled: Client approves / review expires
+    Submitted --> Disputed: Either participant disputes
+    Disputed --> Settled: Reviewer pays / disclosed timeout split
+    Disputed --> Refunded: Reviewer refunds
+    Funded --> Refunded: No delivery after deadline + grace
+    Proposed --> Cancelled: Participant cancels unfunded terms
+    Accepted --> Cancelled: Participant cancels unfunded terms
+    Funded --> Cancelled: Mutual allocation
+    Submitted --> Cancelled: Mutual allocation
+    Disputed --> Cancelled: Mutual allocation
+```
+
+Contract details:
+
+- A single professional, deliverable, fixed asset, and distinct reviewer per agreement.
+- Fixed terms include amount, due date, review period, reviewer, and a terms commitment.
+- The client shares the exact exported terms snapshot off chain. The interface checks its commitment and recorded payment parameters before allowing acceptance.
+- Live UI defaults: 48-hour review, seven-day reviewer decision, and one-day delivery grace.
+- Review expiry requires an explicit professional claim transaction.
+- Reviewer inactivity has an experimental, disclosed 50/50 fallback; the smallest-unit remainder returns to the client. This is not a guarantee of equitable arbitration.
+- Mutual cancellation requires the other participant to accept the exact proposed allocation. A changed amount invalidates stale acceptance.
+- Contract state is authoritative; profile data and listing selection do not override it.
+
+## Architecture
+
+| Component | Responsibility |
+| --- | --- |
+| Next.js / React / TypeScript | Public routes, example workspace, actual testnet interface |
+| CSS / Tailwind v4 / Radix Dialog | Custom studio identity and accessible dialog behavior |
+| viem | Wallet discovery, typed ABI encoding, contract reads and receipt confirmation |
+| Supabase Auth / Postgres | Optional live accounts, profiles, briefs, and private requests |
+| Solidity / OpenZeppelin | Exact-asset custody, role checks, state transitions, settlement |
+| Hardhat / solc | Contract compilation, repeatable local tests and deployment |
+| Playwright | Browser workflow and responsive checks |
+
+Fonts are bundled locally through Fontsource. Project identity artwork is original HTML/CSS; example people and businesses are fictional. No third-party portrait or stock-photo downloads are required.
+
+## Verification
+
+```sh
+npm run typecheck
+npm run build
+npm run test:contracts
+npx playwright install chromium
+npm run test:e2e
+```
+
+Run the local web server before browser tests. For visual inspection, `node scripts/visual-check.cjs` captures desktop and mobile screenshots in `docs/screenshots/`. Tests exercise persistence, filtering, brief creation, the example handover, responsive layout, and disabled unconfigured payment actions.
+
+## Deployment
+
+The app can be deployed to Vercel using its Next.js preset. No environment values are required for the isolated example. Actual live features need the configuration above. A static marketing deployment alone is not a configured live Web3 product.
+
+```sh
+npm run build
+npx vercel deploy --prod
+```
+
+The repository author performs Git commits and pushes manually. The assistant must report a stable checkpoint and suggested commit message instead of committing on the author's behalf.
+
+## Limits and roadmap
+
+The prototype is unaudited and uses test assets only. A blockchain commitment does not evaluate work quality, prove identity, certify authorship, or guarantee reviewer honesty. Low-entropy commitments are not a privacy mechanism.
+
+Current deadline scope excludes multiple milestones, team payout splits, automated repository imports, file attachments, real-time chat, and an open multi-community network. Public receipts expose contract facts; private names or deliverables are not automatically added.
+
+Next: accepted team splits, multi-milestone agreements, versioned scope changes, improved private term sharing, and opt-in portfolio summaries. Database policies still need live multi-account verification after the Supabase project is connected.
+
+## Development notes
+
+The original product research and current visual specification are in `docs/FIELDWORK_PLAN.md` and `design-system/fieldwork/MASTER.md`. Implementation uses direct viem wallet integration instead of wagmi to keep this first release focused. Motion uses CSS and interaction state; there is no heavy 3D dependency.
+
+AI tools assisted with product planning, design, implementation, and tests. The author should disclose assistance according to competition rules and be able to explain the implementation and limitations. Do not describe seeded example activity as real customer usage.

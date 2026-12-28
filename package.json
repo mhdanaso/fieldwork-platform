@@ -1,0 +1,40 @@
+{
+  "name": "fieldwork",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test:contracts": "hardhat test",
+    "compile:contracts": "hardhat compile",
+    "deploy:contracts": "hardhat run scripts/deploy.cjs --network baseSepolia",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/outfit": "^5.2.0",
+    "@fontsource/work-sans": "^5.2.0",
+    "@radix-ui/react-dialog": "^1.1.15",
+    "@supabase/supabase-js": "^2.89.0",
+    "lucide-react": "^0.562.0",
+    "next": "^16.1.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "viem": "^2.43.0"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.1.0",
+    "@openzeppelin/contracts": "^5.4.0",
+    "@playwright/test": "^1.57.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "ethers": "^6.15.0",
+    "hardhat": "^2.28.0",
+    "solc": "0.8.28",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.9.0"
+  }
+}

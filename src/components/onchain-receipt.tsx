@@ -1,0 +1,24 @@
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { formatEther } from "viem";
+import { CircleCheck, ExternalLink, RefreshCw, Printer, Copy } from "lucide-react";
+import { PageShell, Logo } from "./ui";
+import { publicClient, escrowAddress, escrowAbi, explorer, chainStates, errorText, type Agreement } from "@/lib/chain";
+export function OnchainReceipt({ id }: { id: string }) {
+  const [agreement, setAgreement] = useState<Agreement | null>(null);
+  const [settlement, setSettlement] = useState<readonly [bigint, bigint, bigint, string] | null>(null);
+  const [error, setError] = useState(""); const [loading, setLoading] = useState(true); const [copied, setCopied] = useState(false);
+  async function read() {
+    setLoading(true); setError("");
+    try {
+      if (!escrowAddress) throw new Error("An escrow deployment has not been configured yet. No live record can be verified.");
+      if (!/^\d+$/.test(id) || BigInt(id) < 1n) throw new Error("This agreement ID is invalid.");
+      const [a, s] = await Promise.all([publicClient.readContract({ address: escrowAddress, abi: escrowAbi, functionName: "getAgreement", args: [BigInt(id)] }), publicClient.readContract({ address: escrowAddress, abi: escrowAbi, functionName: "settlements", args: [BigInt(id)] })]);
+      setAgreement(a); setSettlement(s);
+    } catch (err) { setError(errorText(err)); } finally { setLoading(false); }
+  }
+  useEffect(() => { void read(); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
+  const settled = !!settlement && settlement[2] > 0n;
+  return <PageShell example={false}><div className="page-container"><div className="receipt-wrap"><article className="receipt"><div className="receipt-top"><Logo /><div className="receipt-seal"><CircleCheck size={29} /></div></div><span className="section-kicker">Public contract verification</span><h1>A record you<br />can inspect.</h1><p style={{ fontSize: 12 }}>Agreement #{id} · Base Sepolia · Chain 84532</p>{loading && <p className="tx-status" role="status">Reading the actual contract…</p>}{error && <p className="form-error" role="alert">{error}</p>}{agreement && <><div className="sheet-row"><span>Contract status</span><strong>{chainStates[agreement.state]}</strong></div><div className="sheet-row"><span>Committed deposit</span><strong>{formatEther(agreement.amount)} FIELDTEST</strong></div>{[["Client", agreement.client], ["Professional", agreement.professional], ["Agreed reviewer", agreement.reviewer]].map(([label, address]) => <div className="sheet-row" key={label} style={{ flexWrap: "wrap" }}><span>{label}</span><a href={`${explorer}/address/${address}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 10, overflowWrap: "anywhere" }}>{address} <ExternalLink size={10} style={{ display: "inline" }} /></a></div>)}{settled ? <><div className="receipt-amount">{formatEther(settlement![0])} <small>FIELDTEST to professional</small></div><div className="sheet-row"><span>Returned to client</span><span>{formatEther(settlement![1])} FIELDTEST</span></div><div className="sheet-row"><span>Settlement route</span><span>{settlement![3]}</span></div><div className="sheet-row"><span>Settled at</span><span>{new Date(Number(settlement![2]) * 1000).toLocaleString()}</span></div></> : <p className="live-note" style={{ marginTop: 20 }}>No funded settlement is recorded. An open, unfunded, or cancelled agreement is not evidence of completed paid work.</p>}<div className="receipt-bottom"><p>Terms commitment</p><code style={{ fontSize: 9, overflowWrap: "anywhere" }}>{agreement.termsHash}</code><p style={{ marginTop: 10 }}>Evidence commitment</p><code style={{ fontSize: 9, overflowWrap: "anywhere" }}>{agreement.evidenceHash}</code></div><p className="policy-note" style={{ marginTop: 25 }}>These are public contract facts, not a claim of identity or work quality. FIELDTEST is a valueless test asset. Private deliverables and personal profile details are not part of this receipt.</p></>}<div className="receipt-bottom">Escrow: {escrowAddress || "Not configured"}<br />Read directly from Base Sepolia. No login or wallet required.</div></article><div className="receipt-actions"><button className="button button-outline" onClick={read} disabled={loading}><RefreshCw size={14} />Refresh record</button><button className="button button-outline" onClick={() => window.print()}><Printer size={14} />Print</button><button className="button button-dark" onClick={() => navigator.clipboard.writeText(window.location.href).then(() => setCopied(true)).catch(() => setError("Clipboard unavailable. Copy the address from your browser."))}><Copy size={14} />{copied ? "Link copied" : "Copy public link"}</button></div><p className="example-caption"><Link href="/live">Return to the testnet workspace</Link></p></div></div></PageShell>;
+}
