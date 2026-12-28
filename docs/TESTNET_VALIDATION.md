@@ -1,8 +1,8 @@
-# Base Sepolia validation: agreement 1
+# Base Sepolia validation: payout and disputed refund
 
-The project owner completed a test agreement through the deployed Fieldwork interface using three addresses they control. This demonstrates the normal testnet payment flow; it is not real customer activity or evidence of paid client work. FIELDTEST has no monetary value.
+The project owner completed two test agreements through the deployed Fieldwork interface using three addresses they control. These demonstrate a normal testnet payment and a reviewer-resolved refund; they are not real customer activity or evidence of paid client work. FIELDTEST has no monetary value.
 
-Public receipt: [agreement 1](https://fieldwork-platform.vercel.app/live/receipt/1).
+Public receipts: [agreement 1: payout](https://fieldwork-platform.vercel.app/live/receipt/1) and [agreement 2: disputed refund](https://fieldwork-platform.vercel.app/live/receipt/2).
 
 ## Deployment and participants
 
@@ -17,7 +17,7 @@ Public receipt: [agreement 1](https://fieldwork-platform.vercel.app/live/receipt
 
 The deployed runtime bytecode was separately compared with the local compiled contracts, including the escrow's immutable payment-token address. This comparison is distinct from publishing verified source on a block explorer.
 
-## Completed flow
+## Agreement 1: client-approved payout
 
 1. Client claimed 10,000 FIELDTEST and created agreement 1 for 100 FIELDTEST.
 2. Professional accepted the exact committed terms snapshot.
@@ -27,7 +27,7 @@ The deployed runtime bytecode was separately compared with the local compiled co
 
 The owner approved the transactions in Rabby. Independent read-only checks confirmed the agreement before acceptance and after settlement.
 
-## On-chain result
+### On-chain result
 
 These values were read at Base Sepolia block **77,766,052** using the deployed contracts' ABIs. Agreement, settlement, token balances, and total escrow liability were read at that same block.
 
@@ -48,6 +48,52 @@ These values were read at Base Sepolia block **77,766,052** using the deployed c
 
 Verification used `eth_chainId`, `eth_blockNumber`, `getAgreement(1)`, `settlements(1)`, `balanceOf(address)`, and `totalEscrowed()`. Amounts use 18 decimals. Balances above are a historical snapshot and can change with subsequent transactions.
 
+## Agreement 2: reviewer-resolved refund
+
+1. Client created another 100 FIELDTEST agreement with the same professional and reviewer.
+2. Professional accepted the exact terms snapshot; client approved and deposited the payment.
+3. Professional submitted a deliberately incomplete test delivery reference.
+4. Client opened a dispute during the review window.
+5. The named reviewer resolved the dispute by returning the full deposit to the client.
+
+### Disputed-state checks
+
+At block **77,808,805**, agreement 2 was Disputed (enum value 4), with no settlement recorded. The escrow held 100 FIELDTEST, matching `totalEscrowed`. Client and professional balances were 9,800 and 100 FIELDTEST respectively. The dispute was opened at **2026-12-28 18:46:08 UTC**.
+
+Read-only `simulateContract` calls used the actual role addresses and this same block. They did not submit transactions or spend gas:
+
+| Call | Caller | Observed result |
+| --- | --- | --- |
+| `approve(2)` | Client | Reverted with `InvalidState` |
+| `claimAfterReview(2)` | Professional | Reverted with `InvalidState` |
+| `resolve(2, false)` | Client | Reverted with `NotAuthorized` |
+| `resolve(2, false)` | Named reviewer | Simulation succeeded |
+
+### Refunded-state checks
+
+At block **77,810,074**, the agreement, settlement, token balances, and escrow liability were read at the same block:
+
+| Check | Observed value |
+| --- | --- |
+| Agreement ID | 2 |
+| State | Refunded (enum value 6) |
+| Committed amount | 100 FIELDTEST |
+| Settlement reason | `reviewer-resolved` |
+| Settled at | 2026-12-28 18:49:11 UTC |
+| Paid to professional for agreement 2 | 0 FIELDTEST |
+| Refunded to client | 100 FIELDTEST |
+| Client token balance | 9,900 FIELDTEST |
+| Professional token balance | 100 FIELDTEST |
+| Reviewer token balance | 0 FIELDTEST |
+| Escrow token balance | 0 FIELDTEST |
+| Contract `totalEscrowed` | 0 FIELDTEST |
+
+The professional's 100 FIELDTEST balance is the earlier payment from agreement 1. Agreement 1 remained Settled, with its original 100 FIELDTEST professional payout, zero client refund, and `client-approved` reason.
+
+Read-only simulations at block 77,810,074 confirmed that a repeated reviewer refund, client approval, and professional payment claim on agreement 2 each reverted with `InvalidState`.
+
+Verification used the deployed contracts' ABIs with `getAgreement(1)`, `getAgreement(2)`, `settlements(1)`, `settlements(2)`, `balanceOf(address)`, `totalEscrowed()`, and the role-specific simulations above. These values are historical snapshots, not automatically updated balances.
+
 ## Scope
 
-This live test covers creation, acceptance, funding, submission, and client-approved payout. It does not establish live coverage of disputes, refunds, timeouts, mutual cancellation, or Supabase permissions across separate user sessions. Those flows need their own validation; local contract tests are documented separately.
+These live tests cover creation, acceptance, funding, submission, client-approved payout, dispute opening, and a full reviewer-resolved refund. Read-only simulations also check selected role and state restrictions against the deployed contracts. They do not establish live coverage of reviewer-approved professional payout, delivery-expiry refunds, review-expiry claims, reviewer timeouts, mutual cancellation, or Supabase permissions across separate user sessions. Those flows need their own validation; local contract tests are documented separately.
