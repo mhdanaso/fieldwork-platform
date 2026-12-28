@@ -51,6 +51,12 @@ test("a new example brief preserves its contents across routes and reloads", asy
   await expect(page.getByText("An accessible contact form", { exact: true })).toBeVisible();
 });
 test("mobile navigation works and key screens fit the viewport", async ({ page }) => {
+  for (const width of [768, 900]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await page.goto("/");
+    await page.locator("h1").waitFor();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `homepage overflow at ${width}px`).toBe(true);
+  }
   await page.setViewportSize({ width: 375, height: 812 });
   for (const path of ["/", "/projects", "/people", "/workspace/morrow", "/live"]) {
     await page.goto(path); await page.locator("h1").waitFor();

@@ -1,6 +1,6 @@
 # Fieldwork design system
 
-Status: proposed visual source of truth for the December 30 release. Application code has not started. Review the real screens during implementation and refine against this intent.
+Status: implemented visual direction for the December 30 release. The shipped styles are in `src/app/globals.css`; review desktop and mobile screens against the intent below when making changes.
 
 ## Identity
 
@@ -21,12 +21,12 @@ The automated default indigo palette and editorial font suggestion were too gene
 
 | Token | Hex | Role |
 | --- | --- | --- |
-| Chalk | #F2F5F7 | Canvas and quiet negative space |
+| Chalk | #F5F7F5 | Canvas and quiet negative space |
 | Paper | #FFFFFF | Document surfaces and dialogs |
-| Marine | #16323D | Primary text, navigation, strong anchors |
-| Work blue | #2459D3 | Primary actions and interactive emphasis |
-| Confirmed teal | #087F6D | Confirmed funding and completed actions |
-| Review amber | #9A5A00 | Review deadlines and attention states |
+| Marine | #193A36 | Primary text, navigation, strong anchors |
+| Work blue | #3154D5 | Primary actions and interactive emphasis |
+| Confirmed teal | #26745D | Confirmed funding and completed actions |
+| Review amber | #98652B | Review deadlines and attention states |
 
 Derive subtle surface/border tints from this palette. Add a semantic destructive red only when needed for errors or destructive actions. Check every actual foreground/background pairing before release; do not assume that a named palette is automatically accessible. Never rely on color alone to indicate money or agreement status.
 

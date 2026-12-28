@@ -13,6 +13,7 @@ import { assertBaseSepoliaRpc, confirmDeployment, deploymentData, deploymentStor
 
 export function DeploymentWizard() {
   const [wallets, setWallets] = useState<DiscoveredWallet[]>([]);
+  const [walletDiscoveryReady, setWalletDiscoveryReady] = useState(false);
   const [selected, setSelected] = useState("");
   const [connected, setConnected] = useState<{ address: Address; provider: BrowserProvider } | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -45,7 +46,12 @@ export function DeploymentWizard() {
       setJournal(saved);
       if (saved) setMessage("A previous deployment record was found. Check its saved receipts before continuing; no new transaction is needed to check them.");
     } catch (failure) { setError(errorText(failure)); }
-    return discoverBrowserWallets(wallet => setWallets(old => old.some(w => w.info.uuid === wallet.info.uuid) ? old : [...old, wallet]));
+    const stopDiscovery = discoverBrowserWallets(wallet => {
+      setWallets(old => old.some(w => w.info.uuid === wallet.info.uuid) ? old : [...old, wallet]);
+      setWalletDiscoveryReady(true);
+    });
+    const discoveryTimeout = setTimeout(() => setWalletDiscoveryReady(true), 500);
+    return () => { stopDiscovery(); clearTimeout(discoveryTimeout); };
   }, []);
 
   useEffect(() => {
@@ -187,7 +193,7 @@ export function DeploymentWizard() {
     <div className="deployment-layout"><div className="deployment-steps">
       <section className="document-sheet deployment-step"><div className="deployment-step-heading"><span className="deployment-step-number">1</span><div><h2>Connect Rabby.</h2><p>Check the actual Base Sepolia balance.</p></div></div>
         {wallets.length > 1 && <div className="field"><label htmlFor="deployment-wallet">Browser wallet</label><select id="deployment-wallet" value={selected || wallets[0]?.info.uuid || ""} onChange={event => setSelected(event.target.value)}>{wallets.map(wallet => <option key={wallet.info.uuid} value={wallet.info.uuid}>{wallet.info.name}</option>)}</select></div>}
-        <div className="connect-actions"><button className="button button-dark" type="button" disabled={busy} onClick={() => run(connect)}><Wallet size={15} aria-hidden="true" />{connected ? "Reconnect Rabby" : "Connect Rabby"}</button>{connected && <button type="button" className="icon-button" aria-label="Refresh Base Sepolia ETH balance" disabled={busy} onClick={() => run(async () => { await readBalance(); setMessage("Base Sepolia test ETH balance refreshed."); })}><RefreshCw size={16} /></button>}</div>
+        <div className="connect-actions"><button className="button button-dark" type="button" disabled={busy || !walletDiscoveryReady} onClick={() => run(connect)}><Wallet size={15} aria-hidden="true" />{!walletDiscoveryReady ? "Finding wallets…" : connected ? "Reconnect Rabby" : "Connect Rabby"}</button>{connected && <button type="button" className="icon-button" aria-label="Refresh Base Sepolia ETH balance" disabled={busy} onClick={() => run(async () => { await readBalance(); setMessage("Base Sepolia test ETH balance refreshed."); })}><RefreshCw size={16} /></button>}</div>
         {connected && <div className="deployment-wallet"><span>{connected.address}</span><strong>{balance === null ? "Checking balance…" : `${Number(formatEther(balance)).toLocaleString(undefined, { maximumFractionDigits: 8 })} Base Sepolia ETH`}</strong></div>}
         <p className="deployment-help">Ethereum Sepolia and Base Sepolia are different networks. Need Base test ETH? Use the <a href="https://faucets.chain.link/base-sepolia" target="_blank" rel="noopener noreferrer">Base Sepolia faucet <ExternalLink size={11} aria-hidden="true" /></a>.</p>
         <label className="checkbox-line"><input type="checkbox" checked={reviewed} disabled={busy} onChange={event => setReviewed(event.target.checked)} /><span>I understand this deploys two public testnet contracts and requires separate wallet approvals and testnet gas.</span></label>

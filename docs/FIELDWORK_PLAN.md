@@ -1,6 +1,6 @@
 # Fieldwork: submission release plan
 
-Status: planning complete; application implementation has not started.
+Status: original product plan, retained for design and scope context. The application is now deployed; current implemented behavior and tested flows are described in [README.md](../README.md), [TESTNET_VALIDATION.md](TESTNET_VALIDATION.md), and the [submission guide](SUBMISSION.md). Planned features below are not all part of the shipped release.
 Name: **Fieldwork**, selected by the user. Domain availability has not been established.
 Audience: anyone with relevant skills, including independent developers, designers, writers, marketers, and other specialists. No student or college requirement.
 Setting: a small community competition; the application must be useful as a longer-term GitHub and resume showcase.

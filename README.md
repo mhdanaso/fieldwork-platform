@@ -2,7 +2,9 @@
 
 A community workspace for independent people to find projects, establish clear agreements, deliver work, and inspect testnet settlement records.
 
-**Status:** active development for a December 30 community-competition submission. Product name confirmed: Fieldwork. Suggested repository: fieldwork-platform. This is a testnet prototype, not audited financial software.
+**Status:** deployed on Vercel with Base Sepolia escrow and Supabase integration for the December 30 community-competition submission. This is a testnet prototype, not audited financial software.
+
+[Live application](https://fieldwork-platform.vercel.app/) · [Submission and review guide](docs/SUBMISSION.md) · [Verified payment](https://fieldwork-platform.vercel.app/live/receipt/1) · [Verified refund](https://fieldwork-platform.vercel.app/live/receipt/2)
 
 ![Fieldwork landing page](docs/screenshots/home-desktop.png)
 
@@ -131,6 +133,8 @@ npm run test:e2e
 
 Run the local web server before browser tests. For visual inspection, `node scripts/visual-check.cjs` captures desktop and mobile screenshots in `docs/screenshots/`. Tests exercise persistence, filtering, brief creation, the example handover, responsive layout, and disabled unconfigured payment actions.
 
+Run `npm run check:demo` to check the two actual production receipts in a fresh browser without a wallet or login. It checks settlement amounts, refund amounts, state, and mobile layout, then captures the public receipts in `docs/screenshots/`. This read-only check needs network access and does not submit transactions or write community data.
+
 ## Deployment
 
 The app can be deployed to Vercel using its Next.js preset. No environment values are required for the isolated example. Actual live features need the configuration above. A static marketing deployment alone is not a configured live Web3 product.
@@ -148,7 +152,7 @@ The prototype is unaudited and uses test assets only. A blockchain commitment do
 
 Current deadline scope excludes multiple milestones, team payout splits, automated repository imports, file attachments, real-time chat, and an open multi-community network. Public receipts expose contract facts; private names or deliverables are not automatically added.
 
-Next: accepted team splits, multi-milestone agreements, versioned scope changes, improved private term sharing, and opt-in portfolio summaries. Database policies still need live multi-account verification after the Supabase project is connected.
+Next: accepted team splits, multi-milestone agreements, versioned scope changes, improved private term sharing, and opt-in portfolio summaries. The remaining live community check covers applications, collaborator selection, and private-request visibility across separate authenticated users; see the [submission guide](docs/SUBMISSION.md).
 
 ## Development notes
 
