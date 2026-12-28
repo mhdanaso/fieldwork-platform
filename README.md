@@ -23,6 +23,8 @@ Example changes stay in browser storage. Reset them from **My workspace → Rese
 
 The `/live` workspace contains separate, actual wallet/contract interactions. It never substitutes example data for a failed network request. Public verification lives at `/live/receipt/[agreementId]` and requires no wallet.
 
+A 100 FIELDTEST agreement completed the owner-operated Base Sepolia flow from creation through client-approved payout. Read the [on-chain validation record](docs/TESTNET_VALIDATION.md) or inspect [public receipt 1](https://fieldwork-platform.vercel.app/live/receipt/1). This is a test using three owner-controlled addresses, not customer activity.
+
 Copy `.env.example` to `.env.local` and configure the integrations you need:
 
 | Variable | Purpose |
