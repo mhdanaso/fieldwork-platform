@@ -38,7 +38,7 @@ test("content and shared navigation fit narrow phones through desktop widths", a
     await page.setViewportSize({ width, height: 900 });
     for (const path of ["/", "/projects", "/people", "/workspace/morrow", "/live", "/projects/new", "/deploy", "/live/receipt/1"]) {
       await page.goto(path);
-      await page.locator("h1").waitFor();
+      await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${path} overflows at ${width}px`).toBe(true);
     }
   }

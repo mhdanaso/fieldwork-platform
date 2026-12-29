@@ -74,6 +74,8 @@ The compiler uses the installed `solc` package, so compiler downloads are not re
 
 The live community supports authenticated profile editing, public briefs, private work requests, and owner-only collaborator selection. Listing a project or selecting a member does not create or fund an on-chain agreement. Participants separately confirm payment addresses and create the accepted contract.
 
+The connection panel separately displays the signed-in community account. Reconnecting with a different wallet clears the previous community session, and changing authenticated users resets account-specific views and pending reads.
+
 The migration enables row-level policies and restricts column updates. A platform profile or database role cannot confer authority over deposited assets.
 
 ## Agreement workflow

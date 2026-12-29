@@ -34,6 +34,8 @@ The escrow makes the recorded participants, deposit, terms commitment, permitted
 
 This remains a separate manual check until completed with two authenticated users. Wallet connection and community authentication are separate actions.
 
+After each sign-in, check the **Community account** address shown under the sign-in button. For this owner-run test, it should end in `8119` for the client, `e065` for the professional, or `5DDd` for the reviewer. Reconnecting a different wallet clears the previous community sign-in and requires signing in with the intended account.
+
 1. Connect the client wallet and use **Sign in to community**. Open **Live community**, save a public profile if needed, and publish a brief titled **Fieldwork community test — project-page mockup**. Describe it as an owner-run test, with a 100 FIELDTEST proposed budget.
 2. Switch to the professional wallet, reconnect, and sign in to the community again. Save a professional test profile, open the brief on the project board, and use **Request this work**. Enter a test introduction and the professional's confirmed payment address.
 3. Switch back to the client, reconnect, and sign in again. Open **Work requests**, confirm the application, and use **Select this collaborator**. Confirm that the brief and request show `selected` after refresh.
@@ -47,7 +49,7 @@ Selecting a collaborator is a database action. It does not create or fund an on-
 | --- | --- |
 | Production build and TypeScript | Passed |
 | Contract regression tests | 17 passed |
-| Local browser regression tests | 16 passed, including mobile-menu focus and reduced motion |
+| Local browser regression tests | 18 verified, including wallet/community account switching, private-view reset, mobile-menu focus, and reduced motion |
 | Browser deployment inputs match compiled contracts | Passed |
 | Production payment and refund receipts, without wallet/login | Both passed |
 | Public receipt layout at 375px | No horizontal overflow |
