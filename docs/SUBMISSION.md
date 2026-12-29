@@ -54,11 +54,14 @@ The client can choose **Prepare agreement** on a selected brief or its selected 
 
 ## Release checks on December 29
 
+The next visual release adds light/dark themes, an interactive project preview, consistent wallet/profile access, staggered reveals, scroll-linked progress, and private application messages. The owner reports applying migration `002_brief_messages.sql` successfully. After this release is deployed, verify a client-to-professional message, a reply, refresh persistence, and reviewer isolation. This production messaging check is separate from the already completed application-selection test and local message fixtures.
+
 | Check | Result |
 | --- | --- |
 | Production build and TypeScript | Passed |
 | Contract regression tests | 17 passed |
-| Local browser regression tests | 25 passed, including agreement preparation, recent records, wallet/community account switching, private-view reset, mobile-menu focus, and reduced motion |
+| Local browser regression tests | 33 passed, including themes, profile navigation, private-message UI, agreement preparation, recent records, account switching, mobile-menu focus, reduced motion, and phone landscape chat access |
+| Local message database policies | 6 passed against both actual migrations in disposable PostgreSQL |
 | Browser deployment inputs match compiled contracts | Passed |
 | Production payment and refund receipts, without wallet/login | Both passed |
 | Public receipt layout at 375px | No horizontal overflow |
@@ -66,11 +69,12 @@ The client can choose **Prepare agreement** on a selected brief or its selected 
 | Redesigned key routes at 320, 768, 1024, and 1440px | No horizontal overflow |
 | Production Supabase public reads and anonymous request denial | Passed |
 | Authenticated community application and selection workflow | Completed by the owner; refresh persistence and reviewer isolation reported; public selected brief independently read |
+| Production project messages | Migration applied according to the owner; owner-operated two-account check pending after deployment |
 
 Production receipt captures: [payment](screenshots/testnet-payout.png) and [refund](screenshots/testnet-refund.png). These are actual public contract reads; wallet-deployment, profile-feedback, agreement-preparation, and recent-record browser tests use isolated fixtures.
 
 ## Submission scope
 
-This is an unaudited testnet prototype using valueless FIELDTEST assets. The first release supports one professional and one deliverable per agreement. Multi-milestone work, team payouts, attachments, chat, and verified repository imports are future work. Reviewer and timeout policies are explicit experimental rules. The project used AI assistance; describe that according to the competition's rules.
+This is an unaudited testnet prototype using valueless FIELDTEST assets. The first release supports one professional and one deliverable per agreement. Multi-milestone work, team payouts, attachments, instant messaging, and verified repository imports are future work; application messages currently use polling. Reviewer and timeout policies are explicit experimental rules. The project used AI assistance; describe that according to the competition's rules.
 
 Submit the live link and repository link after the final pushed deployment is Ready. No video or slide deck is required for the stated submission format.

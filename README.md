@@ -8,6 +8,13 @@ A community workspace for independent people to find projects, establish clear a
 
 ![Fieldwork landing page](docs/screenshots/home-desktop.png)
 
+<details>
+<summary>View the dark theme</summary>
+
+![Fieldwork dark theme](docs/screenshots/home-dark.png)
+
+</details>
+
 ## Try it locally
 
 Requires Node.js 22.16 or newer and npm.
@@ -82,6 +89,14 @@ After selecting a professional, the brief owner can use **Prepare agreement** fr
 
 The migration enables row-level policies and restricts column updates. A platform profile or database role cannot confer authority over deposited assets.
 
+### Enable private project messages
+
+Apply `supabase/migrations/002_brief_messages.sql` **once, after migration 001**, in the same Supabase project's SQL Editor. It adds a message table and participant access policies. Existing profiles, briefs, contracts, and public environment variables stay in place; no Realtime publication is required.
+
+In **Live community → Work requests**, choose **Message professional** or **Message client**, or use the floating **Messages** button. Conversations belong to a specific work application. Only that applicant and the brief owner can read or send messages through the application policies; a reviewer is not automatically a conversation participant. Messages are plain text, up to 2,000 characters, and stored in Supabase, without end-to-end encryption. The panel shows the latest 50 messages and refreshes every 10 seconds while open and visible. Up to 100 recent applications are listed. Drafts stay in page memory, are preserved after failed sends, and clear when the authenticated user changes.
+
+The UI reports confirmed sends and missing setup explicitly. The production messaging flow still needs a two-account owner check after the migration is applied and the new release is deployed. Local database tests execute both actual migrations against disposable PostgreSQL and verify participant access, separate conversations, sender integrity, immutable timestamps and messages, and anonymous denial.
+
 ## Agreement workflow
 
 ```mermaid
@@ -127,7 +142,7 @@ Contract details:
 
 Fonts are bundled locally through Fontsource. Project identity artwork is original HTML/CSS; example people and businesses are fictional. No third-party portrait or stock-photo downloads are required.
 
-The interface uses a light creative-studio theme with a floating glass navigation bar, a keyboard-accessible mobile menu, native smooth scrolling, and restrained motion with reduced-motion and reduced-transparency support. The [visual refinement notes](design-system/fieldwork/REFINEMENT.md) describe the material, typography, and layout choices.
+The interface uses neutral light and dark themes with one iris accent, a floating glass navigation bar, a keyboard-accessible mobile menu, and an interactive workspace preview. Theme follows the system until a local preference is saved. Wallet sign-in stays in the navigation, and signed-in people get a profile shortcut. Staggered entry, scroll-linked progress, and control feedback respect reduced-motion and reduced-transparency preferences. The [professional refinement notes](design-system/fieldwork/PROFESSIONAL.md) record the palette, layout choices, and external references.
 
 ## Verification
 
@@ -135,6 +150,7 @@ The interface uses a light creative-studio theme with a floating glass navigatio
 npm run typecheck
 npm run build
 npm run test:contracts
+npm run test:database
 npx playwright install chromium
 npm run test:e2e
 ```
@@ -142,6 +158,8 @@ npm run test:e2e
 Run the local web server before browser tests. For visual inspection, `node scripts/visual-check.cjs` captures desktop and mobile screenshots in `docs/screenshots/`. Tests exercise persistence, filtering, brief creation, the example handover, responsive layout, and disabled unconfigured payment actions. Isolated fixtures also cover community account switching, selected-application preparation without wallet writes, recent-agreement reads and persistence, RPC failures, and unavailable browser storage.
 
 Run `npm run check:demo` to check the two actual production receipts in a fresh browser without a wallet or login. It checks settlement amounts, refund amounts, state, and mobile layout, then captures the public receipts in `docs/screenshots/`. This read-only check needs network access and does not submit transactions or write community data.
+
+With the local app running, `node scripts/check-theme-contrast.cjs` checks text contrast on eight public routes in both themes. This is a limited automated check, not a complete accessibility audit; original illustrative artwork is excluded.
 
 ## Deployment
 
@@ -158,7 +176,7 @@ The repository author performs Git commits and pushes manually. The assistant mu
 
 The prototype is unaudited and uses test assets only. A blockchain commitment does not evaluate work quality, prove identity, certify authorship, or guarantee reviewer honesty. Low-entropy commitments are not a privacy mechanism.
 
-Current deadline scope excludes multiple milestones, team payout splits, automated repository imports, file attachments, real-time chat, and an open multi-community network. Public receipts expose contract facts; private names or deliverables are not automatically added.
+Current deadline scope excludes multiple milestones, team payout splits, automated repository imports, file attachments, push notifications, instant message delivery, and an open multi-community network. Project text messages use periodic refresh. Public receipts expose contract facts; private names or deliverables are not automatically added.
 
 Next: accepted team splits, multi-milestone agreements, versioned scope changes, improved private term sharing, and opt-in portfolio summaries. The owner completed the live community application and selection check, including refresh persistence and private-request isolation from the reviewer account; a separate anonymous read confirmed the selected public brief. See the [submission guide](docs/SUBMISSION.md) for the review route and validation limits.
 

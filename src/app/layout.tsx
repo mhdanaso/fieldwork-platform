@@ -8,6 +8,8 @@ import "@fontsource/work-sans/500.css";
 import "@fontsource/work-sans/600.css";
 import "./globals.css";
 import "./studio.css";
+import "./refined.css";
+import { themeBootstrap } from "@/lib/theme";
 import { SiteEffects } from "@/components/site-effects";
 import { RoomProvider } from "@/components/room-provider";
 
@@ -18,7 +20,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: { title: "Fieldwork — Independent, together.", description: "Good work starts with good company. A community for independent people.", type: "website" }
 };
-export const viewport: Viewport = { themeColor: "#f6f7f3", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f8f9fc" }, { media: "(prefers-color-scheme: dark)", color: "#14151a" }], colorScheme: "light dark" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-scroll-behavior="smooth"><body><a className="skip-link" href="#main">Skip to content</a><RoomProvider>{children}<SiteEffects /></RoomProvider></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeBootstrap }} /></head><body><a className="skip-link" href="#main">Skip to content</a><RoomProvider>{children}<SiteEffects /></RoomProvider></body></html>;
 }

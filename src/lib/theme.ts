@@ -1,0 +1,2 @@
+// Run before the page is painted so a saved dark theme never flashes light.
+export const themeBootstrap = `(function(){try{var t=localStorage.getItem('fieldwork:theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}catch(e){document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}})();`;

@@ -6,6 +6,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { usePathname } from "next/navigation";
 import { useRoom } from "./room-provider";
 import { money, type Project } from "@/lib/data";
+import { ThemeToggle } from "./theme-toggle";
+import { AccountLink } from "./account-link";
 
 export function Logo({ light = false }: { light?: boolean }) {
   return <Link href="/" className={`logo ${light ? "light" : ""}`} aria-label="Fieldwork home"><span className="door-mark" aria-hidden="true"><i /></span><span>fieldwork<span className="logo-dot">.</span></span></Link>;
@@ -55,8 +57,8 @@ export function Header() {
         {links.map(link => <Link key={link.href} href={link.href} className={link.active ? "active" : ""} aria-current={link.active ? "page" : undefined} onMouseEnter={event => position(event.currentTarget)} onFocus={event => position(event.currentTarget)}>{link.label}</Link>)}
       </nav>
       <div className="header-actions">
-        <Link href="/workspace" className="text-button desktop-only">My workspace</Link>
-        <Link href="/projects/new" className="button button-dark header-cta">Post a project <Plus size={15} aria-hidden="true" /></Link>
+        <ThemeToggle />
+        <AccountLink />
         <Dialog.Root open={menu} onOpenChange={setMenu}>
           <Dialog.Trigger asChild><button type="button" className="icon-button mobile-menu" aria-label={menu ? "Close navigation" : "Open navigation"} aria-expanded={menu}><Menu size={22} aria-hidden="true" /></button></Dialog.Trigger>
           <Dialog.Portal>
@@ -66,7 +68,8 @@ export function Header() {
               <Dialog.Title>Find your place.</Dialog.Title>
               <Dialog.Description>Good projects, independent people, and a clearer way to work together.</Dialog.Description>
               <nav className="mobile-nav" aria-label="Mobile navigation">{[["/projects", "Find a project"], ["/people", "Meet the people"], ["/workspace", "My workspace"], ["/live", "Try the testnet"]].map(([href, label]) => <Link key={href} href={href} onClick={() => setMenu(false)}>{label}<ArrowUpRight size={20} aria-hidden="true" /></Link>)}</nav>
-              <Link className="button button-dark" href="/projects/new" onClick={() => setMenu(false)}>Bring a project <Plus size={17} aria-hidden="true" /></Link>
+              <Link className="button button-blue" href="/live#wallet-access" onClick={() => setMenu(false)}>Sign in with wallet <ArrowUpRight size={17} aria-hidden="true" /></Link>
+              <Link className="underlined-link" href="/projects/new" onClick={() => setMenu(false)}>Post an example project <Plus size={17} aria-hidden="true" /></Link>
               <p className="mobile-nav-note">Independent, together.</p>
             </Dialog.Content>
           </Dialog.Portal>

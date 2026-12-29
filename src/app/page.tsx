@@ -16,23 +16,19 @@ const deskSteps = [
 function ProjectDesk() {
   const [step, setStep] = useState(0);
   const current = deskSteps[step];
-  return <div className="project-desk">
-    <div className="desk-surface" aria-hidden="true"><span className="studio-orbit orbit-one" /><span className="studio-orbit orbit-two" /><span className="studio-dot" /></div>
-    <div className="desk-caption"><span className="status-dot" /> A project, taking shape.</div>
-    <div className="desk-note"><CornerDownRight size={27} aria-hidden="true" /><span>A little structure.<br />A lot of possibility.</span></div>
-    <div className="desk-paper">
-      <div className="paper-top"><span className="mini-logo">m.</span><span>Morrow Coffee<br /><small>Example project brief</small></span><span className="paper-number">FW / 001</span></div>
-      <div className="paper-line" />
-      <div className="paper-content" key={step} aria-live="polite" aria-atomic="true">
-        <span className="paper-category">Brand identity</span><h2>{current.heading}</h2><p>{current.text}</p>
+  return <div className="project-desk workflow-preview" aria-label="Interactive example workspace">
+    <div className="preview-topbar"><span className="preview-brand"><span className="preview-mark" aria-hidden="true">f.</span>Fieldwork workspace</span><span className="preview-label">Interactive example</span></div>
+    <div className="preview-layout">
+      <aside className="preview-sidebar" aria-label="Example project information"><span className="preview-space">Morrow Coffee</span><span className="preview-side-item selected"><span aria-hidden="true">▦</span>Project overview</span><span className="preview-side-item">Agreement</span><span className="preview-side-item">Files &amp; delivery</span><div className="preview-team"><Avatar initials="MC" color="lavender" size="small" /><span>Maya Chen<small>Brand designer</small></span></div></aside>
+      <div className="preview-main">
+        <div className="preview-breadcrumb">Projects <span>/</span> Brand identity <ArrowUpRight size={13} aria-hidden="true" /></div>
+        <div className="preview-title"><span className="preview-project-icon"><Plus size={24} aria-hidden="true" /></span><div><h2>Morrow Coffee</h2><span>A neighborhood café, reimagined.</span></div></div>
+        <div className="desk-controls" aria-label="Explore an example project">{deskSteps.map((item, index) => <button type="button" key={item.label} className={index === step ? "active" : ""} onClick={() => setStep(index)} aria-pressed={index === step}>{item.label}</button>)}</div>
+        <div className="preview-document" key={step} aria-live="polite" aria-atomic="true"><div className="preview-document-top"><span>{step === 0 ? "Project brief" : step === 1 ? "Agreed scope" : "Project handover"}</span><span className="preview-state"><span className="tiny-dot" />{step === 0 ? "Open" : step === 1 ? "Terms ready" : "Delivered"}</span></div><h3>{current.heading}</h3><p>{current.text}</p><div className="preview-checklist">{["Visual identity & wordmark", "A considered color system", "Ready-to-use brand guidelines"].map((label, index) => <div key={label}><span className={`preview-checkbox ${step === 2 ? "complete" : ""}`}>{step === 2 ? <Check size={12} aria-hidden="true" /> : null}</span><span>{label}</span>{index === 0 && <span className="preview-file">Identity</span>}</div>)}</div><div className="preview-metrics"><div><span>Project budget</span><strong>850 <small>test tokens</small></strong></div><div><span>Timeline</span><strong>2 weeks</strong></div></div></div>
+        <div className="preview-bottom"><ShieldCheck size={17} aria-hidden="true" /><span>{current.detail}</span><span className="preview-status-light" /></div>
       </div>
-      <div className="paper-details"><div><span>Project budget</span><strong>850 <small>test tokens</small></strong></div><div><span>Time to make it</span><strong>2 weeks</strong></div></div>
-      <div className="paper-person"><Avatar initials="MC" color="peach" size="small" /><div><strong>Maya Chen</strong><span>Independent brand designer</span></div><span className="person-check"><Check size={14} aria-hidden="true" /></span></div>
     </div>
-    <div className="desk-stamp" aria-hidden="true"><span className="stamp-flower"><Plus size={28} /></span><span>Clear terms.<br />Creative freedom.</span></div>
-    <div className={`desk-funding step-${step}`}><span className="fund-icon">{step === 2 ? <CircleCheck size={23} aria-hidden="true" /> : <ShieldCheck size={23} aria-hidden="true" />}</span><div><strong>{current.status}</strong><span>{current.detail}</span></div><div className="fund-mini-bars" aria-hidden="true"><i /><i /><i /></div></div>
-    <div className="desk-cursor" aria-hidden="true"><MousePointer2 size={21} fill="currentColor" /><span>You’re invited</span></div>
-    <div className="desk-controls" aria-label="Explore an example project">{deskSteps.map((item, index) => <button type="button" key={item.label} className={index === step ? "active" : ""} onClick={() => setStep(index)} aria-pressed={index === step}><span>{index === step ? <Check size={11} aria-hidden="true" /> : index + 1}</span>{item.label}</button>)}</div>
+    <div className="preview-receipt"><span className="preview-receipt-icon"><CircleCheck size={20} aria-hidden="true" /></span><div><strong>{current.status}</strong><span>Scope → agreement → delivery</span></div></div>
   </div>;
 }
 
@@ -40,11 +36,11 @@ export default function Home() {
   const { projects } = useRoom();
   return <><Header /><main id="main">
     <section className="hero page-container">
-      <div className="hero-copy">
-        <div className="community-note"><span className="hero-flower" aria-hidden="true"><Plus size={17} /></span><span>For people who make things.</span></div>
-        <h1>Good work.<br />Better company.</h1>
-        <p>Find your people. Make something that matters. A considered space for independent work, from the first hello to the final handover.</p>
-        <div className="hero-actions"><Link className="button button-blue button-large" href="/projects">Find your next project <ArrowUpRight size={18} aria-hidden="true" /></Link><Link className="button button-outline button-large" href="/projects/new">Bring a project <Plus size={18} aria-hidden="true" /></Link></div>
+      <div className="hero-copy" data-stagger>
+        <div className="community-note"><span className="hero-flower" aria-hidden="true"><Plus size={17} /></span><span>Independent work, thoughtfully connected.</span></div>
+        <h1>Good work.<br />Clear agreements.</h1>
+        <p>A workspace for independent people to find projects, agree on the details, and take the work through to a clear finish.</p>
+        <div className="hero-actions"><Link className="button button-blue button-large" href="/live?section=community">Explore the community <ArrowUpRight size={18} aria-hidden="true" /></Link><Link className="button button-outline button-large" href="/workspace/morrow">Try the example <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
         <TrustNote />
         <a className="hero-footnote" href="#on-record"><span className="hero-scroll-icon"><ArrowDown size={15} aria-hidden="true" /></span><span>A working prototype. Real testnet records.</span></a>
       </div>
@@ -55,14 +51,14 @@ export default function Home() {
 
     <section className="section page-container" id="projects">
       <div className="section-heading" data-reveal><div><p className="section-kicker">The project board</p><h2>Your skills.<br />Someone’s next good thing.</h2></div><div className="section-aside"><p>Small teams. Considered briefs.<br />Work worth putting your name on.</p><Link className="underlined-link" href="/projects">Explore the board <ArrowUpRight size={17} aria-hidden="true" /></Link></div></div>
-      <div className="project-grid home-projects">{projects.slice(0, 3).map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
+      <div className="project-grid home-projects" data-stagger>{projects.slice(0, 3).map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
       <p className="example-caption">Fictional briefs to show you around. All amounts are illustrative test tokens.</p>
     </section>
 
     <section className="how-section" id="how-it-works">
       <div className="page-container">
         <div className="how-intro" data-reveal><span className="section-kicker">From a good fit to a clear finish.</span><h2>Less back-and-forth.<br />More good work.</h2><p>A thoughtful brief, an agreed scope, and a clear way to settle up. The details make room for the work.</p><Link href="/projects/morrow" className="underlined-link">Walk through an example <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-        <div className="how-steps">
+        <div className="how-steps" data-stagger>
           <article><span className="step-num">01</span><div><h3>Find your people.</h3><p>Explore thoughtful briefs and meet independent people with the skills to bring them to life.</p></div><div className="mini-people"><Avatar initials="MC" color="peach" /><Avatar initials="AM" color="sage" /><Plus size={16} aria-hidden="true" /></div></article>
           <article><span className="step-num">02</span><div><h3>Get on the same page.</h3><p>Agree on the scope, the deadline, and the payment. Know what you’re making before you begin.</p></div><div className="mini-agreement"><span><Check size={12} aria-hidden="true" /> Clear deliverables</span><span><Check size={12} aria-hidden="true" /> Agreed payment</span></div></article>
           <article><span className="step-num">03</span><div><h3>Make it. Share the credit.</h3><p>Deliver the work, settle the payment, and take a record of the collaboration with you.</p></div><div className="mini-receipt"><CircleCheck size={20} aria-hidden="true" /><span>Good work,<br /><strong>on the record.</strong></span></div></article>
