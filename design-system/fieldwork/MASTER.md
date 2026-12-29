@@ -1,6 +1,6 @@
 # Fieldwork design system
 
-Status: implemented visual direction for the December 30 release, refined on December 29. Read [REFINEMENT.md](REFINEMENT.md) for the current glass navigation, composition, and motion decisions. `src/app/globals.css` supplies the application layout; `src/app/studio.css` supplies the current visual layer.
+Status: implemented visual direction for the December 30 release. The current palette, header, and folio are specified in [PRODUCT-HERO.md](PRODUCT-HERO.md); the current Instrument Sans/DM Sans system is specified in [TYPOGRAPHY.md](TYPOGRAPHY.md). Those notes supersede the older palette and type choices below. [REFINEMENT.md](REFINEMENT.md) retains the earlier glass and motion rationale. `globals.css` and `studio.css` supply the original application structure; `refined.css`, `hero-folio.css`, and `typography.css` supply the subsequent product refinements.
 
 ## Identity
 
@@ -8,8 +8,8 @@ Fieldwork is a small creative community for independent professionals. Membershi
 
 Primary job: help a person understand the opportunity, the people, the agreement, and the next action.
 
-Current headline: **Good work. Better company.**
-Primary actions: **Explore projects** and **Post a project**. The example action is **Explore an example**. Transaction buttons describe their consequence: **Deposit test tokens**, **Submit delivery**, **Approve payment**, **Open dispute**.
+Current headline: **Good work. On clear terms.**
+Primary actions: **Explore the community** and **Try the example**. Wallet sign-in stays in the header. Transaction buttons describe their consequence: **Deposit test tokens**, **Submit delivery**, **Approve payment**, **Open dispute**.
 
 ## Skill findings and editorial decisions
 

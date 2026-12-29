@@ -140,7 +140,7 @@ Contract details:
 | Hardhat / solc | Contract compilation, repeatable local tests and deployment |
 | Playwright | Browser workflow and responsive checks |
 
-Fonts are bundled locally through Fontsource. Project identity artwork is original HTML/CSS; example people and businesses are fictional. No third-party portrait or stock-photo downloads are required.
+Instrument Sans shapes the headlines and wordmark; DM Sans handles paragraphs, controls, forms, and messages. Both variable fonts are bundled through Fontsource and optimized with `next/font/local`, with preloading and adjusted fallbacks. No external font service is contacted by visitors. See the [typography notes](design-system/fieldwork/TYPOGRAPHY.md). Project identity artwork is original HTML/CSS; example people and businesses are fictional. No third-party portrait or stock-photo downloads are required.
 
 The interface uses graphite, porcelain, and silver across light and dark themes, with a slim glass navigation bar and keyboard-accessible mobile menu. An original interactive project folio presents the brief, agreement, and handover as three inspectable chapters. Theme follows the system until a local preference is saved. Wallet sign-in stays in the navigation, and signed-in people get a profile shortcut. Staggered entry, scroll-linked progress, and control feedback respect reduced-motion and reduced-transparency preferences. The [current header and hero notes](design-system/fieldwork/PRODUCT-HERO.md) record the palette, layout choices, and Apple/Mercury references; the [earlier refinement notes](design-system/fieldwork/PROFESSIONAL.md) document the preceding direction.
 

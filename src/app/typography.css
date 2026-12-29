@@ -1,0 +1,20 @@
+/* Two locally hosted variable families, with distinct display and reading roles. */
+:root {
+  --font-heading: var(--font-instrument, "Instrument Sans"), Arial, sans-serif;
+  --font-body: var(--font-dm, "DM Sans"), Arial, sans-serif;
+}
+body { font-family: var(--font-body); font-optical-sizing: auto; font-kerning: normal; letter-spacing: -.008em; }
+h1,h2,h3,h4 { font-family: var(--font-heading); font-weight: 550; letter-spacing: -.035em; }
+.hero-showcase h1 { font-family: var(--font-heading); font-weight: 600; letter-spacing: -.055em; line-height: 1.08; }
+.logo,.site-header .logo,.footer-top .logo { font-family: var(--font-heading); font-weight: 650; letter-spacing: -.045em; }
+.hero-showcase .hero-copy>p { font-weight: 400; line-height: 1.8; letter-spacing: -.012em; }
+.section-heading h2,.how-intro h2,.community-copy h2,.proof-heading h2 { font-weight: 550; letter-spacing: -.042em; }
+.project-title,.person-card h2,.document-sheet>h2,.room-title { font-family: var(--font-heading); font-weight: 550; letter-spacing: -.035em; }
+.button,.site-header .account-link { font-weight: 550; letter-spacing: -.012em; }
+.site-header .desktop-nav a { font-weight: 450; letter-spacing: -.008em; }
+.field label,.chat-composer label { font-weight: 500; letter-spacing: 0; }
+.field input,.field textarea,.field select,.chat-composer textarea { font-weight: 400; letter-spacing: -.006em; }
+.folio-wordmark { font-family: var(--font-heading); font-weight: 600; letter-spacing: -.065em; }
+.folio-cover-title,.folio-paper-heading,.folio-caption h2 { font-family: var(--font-heading); font-weight: 500; letter-spacing: -.035em; }
+.folio-caption h2 { font-weight: 550; }.folio-chapter-controls button { font-weight: 500; letter-spacing: -.005em; }
+.proof-amount,.receipt-amount,.project-card-bottom strong { font-family: var(--font-heading); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.045em; }

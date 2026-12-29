@@ -6,7 +6,7 @@ The owner rejected the lavender accent and the miniature dashboard hero. This pa
 
 Palette: porcelain `#f5f5f7`, paper `#ffffff`, graphite `#1d1d1f`, secondary ink `#626266`, divider `#dedee2`, brushed silver `#d7d7db`. Dark counterparts: canvas `#101011`, raised surface `#1b1b1d`, readable ink `#f5f5f7`, secondary ink `#adadb3`, divider `#353538`. Primary actions use ink against canvas, with neutral status surfaces. Semantic errors keep a distinct text label and error color.
 
-Keep the recognizable Fieldwork wordmark. Use the already bundled Work Sans for the hero heading, with calmer medium weight and a tested measure. Outfit remains the existing brand and supporting heading family. No font download is needed.
+Keep the recognizable Fieldwork wordmark and door mark. The current type system uses Instrument Sans for display text and DM Sans for readable interface text; [TYPOGRAPHY.md](TYPOGRAPHY.md) records the subsequent font selection, local delivery, and tuned settings.
 
 ```
 Fieldwork        Projects  People  How it works  Workspace       theme  Sign in
