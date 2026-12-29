@@ -19,10 +19,10 @@ export function Header() {
   const nav = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const links = [
-    { href: "/projects", label: "Find a project", active: pathname.startsWith("/projects") },
-    { href: "/people", label: "Meet the people", active: pathname.startsWith("/people") },
+    { href: "/projects", label: "Projects", active: pathname.startsWith("/projects") },
+    { href: "/people", label: "People", active: pathname.startsWith("/people") },
     { href: "/#how-it-works", label: "How it works", active: false },
-    { href: "/live", label: "Testnet workspace", active: pathname.startsWith("/live") }
+    { href: "/live", label: "Workspace", active: pathname.startsWith("/live") }
   ];
   const position = useCallback((link: HTMLElement | null) => {
     const parent = nav.current;

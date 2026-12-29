@@ -1,50 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowUpRight, ArrowRight, ArrowDown, Check, Plus, ShieldCheck, CornerDownRight, MousePointer2, CircleCheck } from "lucide-react";
+import { ArrowUpRight, ArrowRight, ArrowDown, Check, Plus, CircleCheck } from "lucide-react";
 import { Header, Footer, ProjectCard, Avatar, TrustNote } from "@/components/ui";
 import { useRoom } from "@/components/room-provider";
 import { TestnetProof } from "@/components/testnet-proof";
-
-const deskSteps = [
-  { label: "The brief", heading: "Something good is brewing.", text: "A neighborhood café looking for a thoughtful identity. Independent minds welcome.", status: "Room for a good match.", detail: "People first. Details in place." },
-  { label: "The agreement", heading: "On the same page, from day one.", text: "One identity. Four clear deliverables. A deposit held against the work we’ve agreed.", status: "The agreement is ready.", detail: "Clear terms before the work begins." },
-  { label: "The delivery", heading: "Good work. A clear handover.", text: "The identity is ready. Files delivered, work approved, and a receipt to show for it.", status: "A collaboration, completed.", detail: "Delivery, approval, and shared credit." }
-];
-
-function ProjectDesk() {
-  const [step, setStep] = useState(0);
-  const current = deskSteps[step];
-  return <div className="project-desk workflow-preview" aria-label="Interactive example workspace">
-    <div className="preview-topbar"><span className="preview-brand"><span className="preview-mark" aria-hidden="true">f.</span>Fieldwork workspace</span><span className="preview-label">Interactive example</span></div>
-    <div className="preview-layout">
-      <aside className="preview-sidebar" aria-label="Example project information"><span className="preview-space">Morrow Coffee</span><span className="preview-side-item selected"><span aria-hidden="true">▦</span>Project overview</span><span className="preview-side-item">Agreement</span><span className="preview-side-item">Files &amp; delivery</span><div className="preview-team"><Avatar initials="MC" color="lavender" size="small" /><span>Maya Chen<small>Brand designer</small></span></div></aside>
-      <div className="preview-main">
-        <div className="preview-breadcrumb">Projects <span>/</span> Brand identity <ArrowUpRight size={13} aria-hidden="true" /></div>
-        <div className="preview-title"><span className="preview-project-icon"><Plus size={24} aria-hidden="true" /></span><div><h2>Morrow Coffee</h2><span>A neighborhood café, reimagined.</span></div></div>
-        <div className="desk-controls" aria-label="Explore an example project">{deskSteps.map((item, index) => <button type="button" key={item.label} className={index === step ? "active" : ""} onClick={() => setStep(index)} aria-pressed={index === step}>{item.label}</button>)}</div>
-        <div className="preview-document" key={step} aria-live="polite" aria-atomic="true"><div className="preview-document-top"><span>{step === 0 ? "Project brief" : step === 1 ? "Agreed scope" : "Project handover"}</span><span className="preview-state"><span className="tiny-dot" />{step === 0 ? "Open" : step === 1 ? "Terms ready" : "Delivered"}</span></div><h3>{current.heading}</h3><p>{current.text}</p><div className="preview-checklist">{["Visual identity & wordmark", "A considered color system", "Ready-to-use brand guidelines"].map((label, index) => <div key={label}><span className={`preview-checkbox ${step === 2 ? "complete" : ""}`}>{step === 2 ? <Check size={12} aria-hidden="true" /> : null}</span><span>{label}</span>{index === 0 && <span className="preview-file">Identity</span>}</div>)}</div><div className="preview-metrics"><div><span>Project budget</span><strong>850 <small>test tokens</small></strong></div><div><span>Timeline</span><strong>2 weeks</strong></div></div></div>
-        <div className="preview-bottom"><ShieldCheck size={17} aria-hidden="true" /><span>{current.detail}</span><span className="preview-status-light" /></div>
-      </div>
-    </div>
-    <div className="preview-receipt"><span className="preview-receipt-icon"><CircleCheck size={20} aria-hidden="true" /></span><div><strong>{current.status}</strong><span>Scope → agreement → delivery</span></div></div>
-  </div>;
-}
+import { HeroFolio } from "@/components/hero-folio";
 
 export default function Home() {
   const { projects } = useRoom();
   return <><Header /><main id="main">
-    <section className="hero page-container">
+    <section className="hero hero-showcase page-container">
       <div className="hero-copy" data-stagger>
-        <div className="community-note"><span className="hero-flower" aria-hidden="true"><Plus size={17} /></span><span>Independent work, thoughtfully connected.</span></div>
-        <h1>Good work.<br />Clear agreements.</h1>
-        <p>A workspace for independent people to find projects, agree on the details, and take the work through to a clear finish.</p>
+        <div className="community-note"><span className="hero-note-line" aria-hidden="true" /><span>A clearer way to work together.</span></div>
+        <h1><span>Good work.</span>{" "}<span>On clear terms.</span></h1>
+        <p>Find the right people. Agree on the details. Bring the work from a good idea to a clear finish.</p>
         <div className="hero-actions"><Link className="button button-blue button-large" href="/live?section=community">Explore the community <ArrowUpRight size={18} aria-hidden="true" /></Link><Link className="button button-outline button-large" href="/workspace/morrow">Try the example <ArrowUpRight size={18} aria-hidden="true" /></Link></div>
         <TrustNote />
         <a className="hero-footnote" href="#on-record"><span className="hero-scroll-icon"><ArrowDown size={15} aria-hidden="true" /></span><span>A working prototype. Real testnet records.</span></a>
       </div>
-      <ProjectDesk />
+      <HeroFolio />
     </section>
 
     <div className="discipline-strip"><span>A little room for</span><div><span>Designers</span><i /><span>Developers</span><i /><span>Writers</span><i /><span>Strategists</span><i /><span>People who make things</span></div><span className="strip-flower" aria-hidden="true"><Plus size={25} /></span></div>

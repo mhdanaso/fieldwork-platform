@@ -1,5 +1,7 @@
 # Fieldwork refinement: a workspace for clear agreements
 
+The palette and miniature workspace hero below have been superseded by [PRODUCT-HERO.md](PRODUCT-HERO.md), following the owner's feedback. The account and messaging behavior remains in use.
+
 ## Direction
 
 Keep Fieldwork's original typography and recognizable door mark. Replace the decorative floating-paper hero with a composed, interactive project workspace. A reader can inspect the product before any wallet prompt. Public examples remain explicitly fictional; authenticated community and chain actions stay distinct.

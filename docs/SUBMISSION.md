@@ -54,13 +54,13 @@ The client can choose **Prepare agreement** on a selected brief or its selected 
 
 ## Release checks on December 29
 
-The next visual release adds light/dark themes, an interactive project preview, consistent wallet/profile access, staggered reveals, scroll-linked progress, and private application messages. The owner reports applying migration `002_brief_messages.sql` successfully. After this release is deployed, verify a client-to-professional message, a reply, refresh persistence, and reviewer isolation. This production messaging check is separate from the already completed application-selection test and local message fixtures.
+The visual release includes graphite/porcelain light and dark themes, an interactive project folio, consistent wallet/profile access, staggered reveals, scroll-linked progress, and private application messages. The owner reports applying migration `002_brief_messages.sql` successfully. After deployment, verify a client-to-professional message, a reply, refresh persistence, and reviewer isolation. This production messaging check is separate from the already completed application-selection test and local message fixtures.
 
 | Check | Result |
 | --- | --- |
 | Production build and TypeScript | Passed |
 | Contract regression tests | 17 passed |
-| Local browser regression tests | 33 passed, including themes, profile navigation, private-message UI, agreement preparation, recent records, account switching, mobile-menu focus, reduced motion, and phone landscape chat access |
+| Local browser regression tests | 35 passed, including themes, the three-chapter folio, header/hero layout at 320–1728px, profile navigation, private-message UI, agreements, account switching, mobile-menu focus, reduced motion, and landscape chat access |
 | Local message database policies | 6 passed against both actual migrations in disposable PostgreSQL |
 | Browser deployment inputs match compiled contracts | Passed |
 | Production payment and refund receipts, without wallet/login | Both passed |

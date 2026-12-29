@@ -5,7 +5,7 @@ import { Moon, Sun } from "lucide-react";
 
 function updateBrowserTheme(theme: string) {
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
-    meta.content = theme === "dark" ? "#14151a" : "#f8f9fc";
+    meta.content = theme === "dark" ? "#101011" : "#f5f5f7";
     meta.removeAttribute("media");
   });
 }
