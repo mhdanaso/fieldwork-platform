@@ -94,6 +94,14 @@ Read-only simulations at block 77,810,074 confirmed that a repeated reviewer ref
 
 Verification used the deployed contracts' ABIs with `getAgreement(1)`, `getAgreement(2)`, `settlements(1)`, `settlements(2)`, `balanceOf(address)`, `totalEscrowed()`, and the role-specific simulations above. These values are historical snapshots, not automatically updated balances.
 
+## Community workflow: owner-operated validation
+
+The owner reported completing the live community sequence: the client published a public test brief, the professional applied, and the client selected that professional. The selection remained after a refresh. Signing in with the separate reviewer account did not reveal the private application.
+
+An independent anonymous HTTP read returned the public test brief `e22b3dce-7834-4c95-8472-3117064da89e` with status `selected`, a selected member ID, and a 100 FIELDTEST proposed budget. This read did not access the private application or change data. The authenticated application and reviewer-visibility results are owner-reported, not an independent permissions audit. All three accounts are controlled by the project owner.
+
+Agreement preparation and recent-agreement browser tests use isolated authentication, database, wallet, and RPC fixtures. They check fresh selection reads, owner-only preparation, account changes during preparation, editable prefills, persistence, contract scoping, role changes, unavailable RPC records, and storage failures. They submit no live transactions or community writes. Preparing the community brief has not been counted as a third live contract test.
+
 ## Scope
 
-These live tests cover creation, acceptance, funding, submission, client-approved payout, dispute opening, and a full reviewer-resolved refund. Read-only simulations also check selected role and state restrictions against the deployed contracts. They do not establish live coverage of reviewer-approved professional payout, delivery-expiry refunds, review-expiry claims, reviewer timeouts, mutual cancellation, or Supabase permissions across separate user sessions. Those flows need their own validation; local contract tests are documented separately.
+These live contract tests cover creation, acceptance, funding, submission, client-approved payout, dispute opening, and a full reviewer-resolved refund. Read-only simulations also check selected role and state restrictions against the deployed contracts. They do not establish live coverage of reviewer-approved professional payout, delivery-expiry refunds, review-expiry claims, reviewer timeouts, or mutual cancellation. Those flows need their own validation; local contract tests are documented separately. The owner-operated community check covers the application and selection path described above, not comprehensive Supabase permission coverage.

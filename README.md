@@ -76,6 +76,10 @@ The live community supports authenticated profile editing, public briefs, privat
 
 The connection panel separately displays the signed-in community account. Reconnecting with a different wallet clears the previous community session, and changing authenticated users resets account-specific views and pending reads.
 
+After selecting a professional, the brief owner can use **Prepare agreement** from the selected brief or work request. The application rechecks ownership and the selected request, then fills the editable professional address, budget, and terms. The client must confirm the payment address and choose a separate reviewer. Preparation creates no contract, deposit, or signature request.
+
+**Recent agreements** keeps up to 12 successfully created or opened agreement IDs in browser storage, scoped to Base Sepolia and the configured escrow. Existing locally saved terms contribute their IDs without copying their contents. Status and amount are read from the contract; roles follow the connected wallet. Unavailable reads show an error instead of a cached status. This list is local browser history, not a complete wallet index or cloud-synced account history.
+
 The migration enables row-level policies and restricts column updates. A platform profile or database role cannot confer authority over deposited assets.
 
 ## Agreement workflow
@@ -135,7 +139,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Run the local web server before browser tests. For visual inspection, `node scripts/visual-check.cjs` captures desktop and mobile screenshots in `docs/screenshots/`. Tests exercise persistence, filtering, brief creation, the example handover, responsive layout, and disabled unconfigured payment actions.
+Run the local web server before browser tests. For visual inspection, `node scripts/visual-check.cjs` captures desktop and mobile screenshots in `docs/screenshots/`. Tests exercise persistence, filtering, brief creation, the example handover, responsive layout, and disabled unconfigured payment actions. Isolated fixtures also cover community account switching, selected-application preparation without wallet writes, recent-agreement reads and persistence, RPC failures, and unavailable browser storage.
 
 Run `npm run check:demo` to check the two actual production receipts in a fresh browser without a wallet or login. It checks settlement amounts, refund amounts, state, and mobile layout, then captures the public receipts in `docs/screenshots/`. This read-only check needs network access and does not submit transactions or write community data.
 
@@ -156,7 +160,7 @@ The prototype is unaudited and uses test assets only. A blockchain commitment do
 
 Current deadline scope excludes multiple milestones, team payout splits, automated repository imports, file attachments, real-time chat, and an open multi-community network. Public receipts expose contract facts; private names or deliverables are not automatically added.
 
-Next: accepted team splits, multi-milestone agreements, versioned scope changes, improved private term sharing, and opt-in portfolio summaries. The remaining live community check covers applications, collaborator selection, and private-request visibility across separate authenticated users; see the [submission guide](docs/SUBMISSION.md).
+Next: accepted team splits, multi-milestone agreements, versioned scope changes, improved private term sharing, and opt-in portfolio summaries. The owner completed the live community application and selection check, including refresh persistence and private-request isolation from the reviewer account; a separate anonymous read confirmed the selected public brief. See the [submission guide](docs/SUBMISSION.md) for the review route and validation limits.
 
 ## Development notes
 
