@@ -52,6 +52,19 @@ The client can choose **Prepare agreement** on a selected brief or its selected 
 
 **Recent agreements** remembers up to 12 successfully opened or created IDs in this browser, scoped to the configured escrow and Base Sepolia. It also picks up IDs from existing locally saved terms. State and amount are fetched from the contract, and the displayed role follows the connected wallet. Failed reads show an unavailable record rather than a cached settlement status. This is browser history, not a complete wallet index or a cloud-synced list.
 
+This section is collapsed by default. Choose **Recent agreements** to reveal its records and refresh control; closing it stops further history reads, and reopening checks the latest contract state.
+
+## Sign-out and live chat check
+
+The navigation wallet button opens **Your profile** and **Sign out**. Sign-out clears this browser's community session and the workspace's connected-wallet state. Reconnect and sign in after switching Rabby accounts; the wallet extension itself stays available.
+
+1. As the client ending `8119`, open **Live community → Work requests → Message professional** on the test project. Send **Final chat check** and wait for **Message sent**.
+2. Use the navigation wallet menu to **Sign out**. Switch Rabby to the professional ending `e065`, connect again, and sign in to the community. Open **Work requests → Message client**, read the first message, and send a reply.
+3. Refresh the page, reopen the conversation, and confirm both messages remain. Use the conversation refresh button or allow up to 10 seconds for a new message to appear while the panel is open.
+4. Sign out and switch to the reviewer ending `5DDd`. Connect and sign in again. The client/professional conversation must not appear in **Messages**.
+
+Sending a community message uses no token payment or on-chain transaction. This live authenticated check remains pending until the owner confirms the result; fixture-based browser tests and local database policy tests are separate evidence.
+
 ## Release checks on December 29
 
 The visual release includes graphite/porcelain light and dark themes, an interactive project folio, consistent wallet/profile access, staggered reveals, scroll-linked progress, and private application messages. The owner reports applying migration `002_brief_messages.sql` successfully. After deployment, verify a client-to-professional message, a reply, refresh persistence, and reviewer isolation. This production messaging check is separate from the already completed application-selection test and local message fixtures.
@@ -60,7 +73,7 @@ The visual release includes graphite/porcelain light and dark themes, an interac
 | --- | --- |
 | Production build and TypeScript | Passed |
 | Contract regression tests | 17 passed |
-| Local browser regression tests | 35 passed, including themes, the three-chapter folio, header/hero layout at 320–1728px, profile navigation, private-message UI, agreements, account switching, mobile-menu focus, reduced motion, and landscape chat access |
+| Local browser regression tests | 40 verified across the full suite and focused reruns, including navigation sign-out, account/session reset, pending-simulation cancellation, collapsed recent records, themes, responsive layouts, keyboard controls, chat, and agreement workflows |
 | Local message database policies | 6 passed against both actual migrations in disposable PostgreSQL |
 | Browser deployment inputs match compiled contracts | Passed |
 | Production payment and refund receipts, without wallet/login | Both passed |

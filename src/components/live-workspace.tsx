@@ -41,6 +41,7 @@ export function LiveWorkspace() {
   const userRef = useRef<User | null>(null);
   const authRevision = useRef(0);
   const walletRevision = useRef(0);
+  const connection = useRef<{ address: Address; provider: BrowserProvider } | null>(null);
   const signedWallet = useRef<{ userId: string; address: Address } | null>(null);
   const [communityInvalidated, setCommunityInvalidated] = useState(false);
   const sessionWallet = communityWalletAddress(user) || (signedWallet.current?.userId === user?.id ? signedWallet.current?.address : undefined);
@@ -94,7 +95,14 @@ export function LiveWorkspace() {
     db?.auth.getUser().then(({ data }) => { if (active && authRevision.current === revision) applyUser(data.user); });
     const subscription = db?.auth.onAuthStateChange((event, session) => {
       if (event !== "INITIAL_SESSION") authRevision.current++;
-      if (active) applyUser(session?.user || null);
+      if (active) {
+        if (event === "SIGNED_OUT") {
+          walletRevision.current++; connection.current = null; signedWallet.current = null;
+          setAddress(undefined); setProvider(undefined); setBalance("—"); setTermsRead(false); setCommunityInvalidated(true);
+          setStatus("Signed out of Fieldwork. Connect your wallet and sign in to continue.");
+        }
+        applyUser(session?.user || null);
+      }
     });
     return () => { active = false; clearTimeout(fallback); window.removeEventListener("eip6963:announceProvider", announce); subscription?.data.subscription.unsubscribe(); };
   }, []);
@@ -102,6 +110,7 @@ export function LiveWorkspace() {
     if (!provider) return;
     const changed = () => {
       walletRevision.current++;
+      connection.current = null;
       setAddress(undefined); setProvider(undefined); setBalance("—"); setTermsRead(false);
       void clearCommunity().catch(failure => setError(errorText(failure)));
       setStatus("Wallet changed. Reconnect and sign in to the community with the selected account.");
@@ -125,6 +134,7 @@ export function LiveWorkspace() {
       const changedCommunity = Boolean(previous && previousWallet?.toLowerCase() !== accounts[0].toLowerCase());
       if (changedCommunity) await clearCommunity();
       walletRevision.current++;
+      connection.current = { address: accounts[0], provider: chosen.provider };
       setAddress(accounts[0]); setProvider(chosen.provider);
       setStatus(changedCommunity ? "Connected wallet changed. The previous community session was cleared. Sign in to community with this wallet to continue." : "Wallet connected to Base Sepolia. No payment or sign-in has been requested.");
       if (tokenAddress) { const value = await publicClient.readContract({ address: tokenAddress, abi: tokenAbi, functionName: "balanceOf", args: [accounts[0]] }); setBalance(formatEther(value)); }
@@ -132,17 +142,19 @@ export function LiveWorkspace() {
   }
   async function run(operation: () => Promise<void>) { if (actionInFlight.current) return; actionInFlight.current = true; setBusy(true); setError(""); setTx(undefined); try { await operation(); } catch (err) { setError(errorText(err)); setStatus("The action did not complete. Your inputs are preserved."); } finally { actionInFlight.current = false; setBusy(false); } }
   async function send(to: Address, data: Hex) {
-    if (!provider || !address) throw new Error("Connect your wallet first.");
+    if (!provider || !address || connection.current?.provider !== provider || connection.current.address !== address) throw new Error("Connect your wallet first.");
+    const revision = walletRevision.current;
     const client = createWalletClient({ account: address, chain: baseSepolia, transport: custom(provider) });
     const actual = await client.getAddresses(); if (actual[0]?.toLowerCase() !== address.toLowerCase()) throw new Error("Wallet account changed. Reconnect before signing.");
     if (await client.getChainId() !== baseSepolia.id) throw new Error("Switch your wallet to Base Sepolia and reconnect.");
     await publicClient.call({ account: address, to, data });
+    if (revision !== walletRevision.current || connection.current?.provider !== provider || connection.current.address !== address) throw new Error("Your account changed. Reconnect before signing.");
     setStatus("Review the action in your wallet. Nothing has been confirmed yet.");
     const hash = await client.sendTransaction({ to, data }); setTx(hash); setStatus("Transaction submitted. Waiting for confirmation…");
     const receipt = await publicClient.waitForTransactionReceipt({ hash, confirmations: 1, timeout: 120000 });
     if (receipt.status !== "success") throw new Error("The transaction reverted. No successful action was recorded.");
     setStatus("Transaction confirmed on Base Sepolia.");
-    if (tokenAddress) { const value = await publicClient.readContract({ address: tokenAddress, abi: tokenAbi, functionName: "balanceOf", args: [address] }); setBalance(formatEther(value)); }
+    if (tokenAddress && connection.current?.address === address) { const value = await publicClient.readContract({ address: tokenAddress, abi: tokenAbi, functionName: "balanceOf", args: [address] }); if (connection.current?.address === address) setBalance(formatEther(value)); }
     return receipt;
   }
   async function communitySignIn() {

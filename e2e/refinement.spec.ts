@@ -10,7 +10,7 @@ const briefId = "00000000-0000-4000-8000-000000000010";
 const address = "0x1000000000000000000000000000000000000001";
 const title = "A project for isolated conversation checks";
 
-async function chatFixture(page: Page, options: { reject?: boolean; missing?: boolean; professional?: boolean } = {}) {
+async function chatFixture(page: Page, options: { reject?: boolean; missing?: boolean; professional?: boolean; rejectLogout?: boolean } = {}) {
   const userId = options.professional ? professional : owner;
   const subject = `web3:ethereum:${address}`;
   const user = { id: userId, aud: "authenticated", role: "authenticated", app_metadata: {}, user_metadata: {}, created_at: "2026-01-01T00:00:00Z", identities: [{ id: subject, identity_id: userId, user_id: userId, provider: "web3", identity_data: { sub: subject } }] };
@@ -25,7 +25,7 @@ async function chatFixture(page: Page, options: { reject?: boolean; missing?: bo
     const url = new URL(route.request().url());
     const method = route.request().method();
     if (method === "OPTIONS") return route.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } });
-    if (url.pathname === "/auth/v1/logout") { signedOut = true; return route.fulfill({ json: {} }); }
+    if (url.pathname === "/auth/v1/logout") { if (options.rejectLogout) return route.fulfill({ status: 500, json: { message: "Isolated sign-out rejection" } }); signedOut = true; return route.fulfill({ json: {} }); }
     if (url.pathname === "/auth/v1/user") return route.fulfill({ status: signedOut ? 401 : 200, json: signedOut ? { message: "No session" } : user });
     if (url.pathname === "/rest/v1/briefs" && method === "GET") return route.fulfill({ json: [brief] });
     if (url.pathname === "/rest/v1/profiles" && method === "GET") return route.fulfill({ json: [{ id: professional, display_name: "Test professional", bio: "An isolated profile", skills: ["React"], portfolio_url: "", availability: "Open to a good project" }, { id: owner, display_name: "Test client", bio: "", skills: [], portfolio_url: "", availability: "Open to a good project" }] });
@@ -126,7 +126,8 @@ test("the signed-in navigation opens the profile from an existing workspace tab"
   test.skip(!origin, "Public Supabase configuration is required for interception.");
   await chatFixture(page);
   await page.getByRole("button", { name: "Read & manage", exact: true }).click();
-  await page.getByRole("link", { name: "Open your community profile", exact: true }).click();
+  await page.getByRole("button", { name: "Open account menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Your profile", exact: false }).click();
   await expect(page.getByRole("heading", { name: "A little about you.", exact: true })).toBeVisible();
   await expect(page).toHaveURL(/section=community&view=profile$/);
 });
@@ -137,6 +138,28 @@ test("the professional can open the client conversation", async ({ page }) => {
   await page.getByRole("button", { name: "Work requests", exact: true }).click();
   await page.getByRole("button", { name: "Message client", exact: false }).click();
   await expect(page.getByRole("dialog").getByLabel("Message Test client", { exact: true })).toBeVisible();
+});
+
+test("the account menu can sign out from the homepage", async ({ page }) => {
+  test.skip(!origin, "Public Supabase configuration is required for interception.");
+  await chatFixture(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open account menu", exact: true }).click();
+  await page.getByRole("menu").screenshot({ path: "test-results/account-menu-dark.png" });
+  await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Sign in with wallet", exact: true })).toBeVisible();
+  await expect(page.getByText("Signed out of Fieldwork.", { exact: true })).toBeVisible();
+});
+
+test("unavailable server confirmation still clears the local session and reports the limitation", async ({ page }) => {
+  test.skip(!origin, "Public Supabase configuration is required for interception.");
+  await chatFixture(page, { rejectLogout: true });
+  await page.getByRole("button", { name: "Open account menu", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Sign out", exact: true }).click();
+  await expect(page.getByText("Signed out on this browser. Server confirmation unavailable.", { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("link", { name: "Sign in with wallet", exact: true })).toBeVisible();
+  await expect(page.locator(".community-account")).toHaveCount(0);
+  await expect(page.getByText("Signed out of Fieldwork.", { exact: true })).toHaveCount(0);
 });
 
 test("missing messaging setup produces a clear unavailable state", async ({ page }) => {

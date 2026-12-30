@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { formatEther, type Address } from "viem";
-import { ArrowUpRight, Clock3, RefreshCw } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Clock3, RefreshCw } from "lucide-react";
 import { chainStates, escrowAbi, publicClient, type Agreement } from "@/lib/chain";
 
 type Row = { id: string; agreement?: Agreement; failed?: boolean };
@@ -38,10 +38,12 @@ export function RecentAgreements({ contract, ids, address, busy, warning, onOpen
   const [refresh, setRefresh] = useState(0);
   const [reading, setReading] = useState(false);
   const [checkedAt, setCheckedAt] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const panelId = useId();
   useEffect(() => {
     let cancelled = false;
     setRows(ids.map(id => ({ id }))); setCheckedAt("");
-    if (!contract || !ids.length) { setReading(false); return; }
+    if (!expanded || !contract || !ids.length) { setRows([]); setReading(false); return; }
     setReading(true);
     void (async () => {
       const results: Row[] = [];
@@ -65,12 +67,13 @@ export function RecentAgreements({ contract, ids, address, busy, warning, onOpen
       finally { if (!cancelled) setReading(false); }
     })();
     return () => { cancelled = true; };
-  }, [contract, ids, refresh]);
+  }, [contract, ids, refresh, expanded]);
 
   if (!contract) return null;
   const unavailable = rows.filter(row => row.failed).length;
   return <section className="recent-agreements" aria-labelledby="recent-agreements-title">
-    <div className="recent-heading"><div><h2 id="recent-agreements-title"><Clock3 size={20} aria-hidden="true" />Recent agreements</h2><p>Created or opened in this browser. Status is read from Base Sepolia.</p></div><button type="button" className="button button-outline button-small" disabled={busy || reading || !ids.length} onClick={() => setRefresh(value => value + 1)}><RefreshCw size={14} aria-hidden="true" />Refresh recent agreements</button></div>
+    <div className="recent-heading"><h2 id="recent-agreements-title"><button type="button" className="recent-toggle" aria-expanded={expanded} aria-controls={panelId} aria-describedby={`${panelId}-help`} onClick={() => setExpanded(value => !value)}><Clock3 size={20} aria-hidden="true" /><span>Recent agreements</span><span className="recent-count" aria-hidden="true">{ids.length}</span><ChevronDown className="recent-chevron" size={17} aria-hidden="true" /></button></h2><p id={`${panelId}-help`}>{ids.length} saved in this browser. {expanded ? "Status is read from Base Sepolia." : "Open to view."}</p></div>
+    <div id={panelId} hidden={!expanded}>{expanded && <div className="recent-panel"><div className="recent-panel-actions"><button type="button" className="button button-outline button-small" disabled={busy || reading || !ids.length} onClick={() => setRefresh(value => value + 1)}><RefreshCw size={14} aria-hidden="true" />Refresh recent agreements</button></div>
     {!ids.length ? <p className="recent-empty">Open an agreement under “Read &amp; manage” to keep it here for next time. Existing locally saved agreements appear automatically.</p> : <div className="recent-records">{rows.map(row => {
       const role = row.agreement ? roleFor(row.agreement, address) : "";
       return <article key={row.id} className="recent-record" aria-label={`Recent agreement ${row.id}`}>
@@ -81,5 +84,6 @@ export function RecentAgreements({ contract, ids, address, busy, warning, onOpen
     })}</div>}
     <p className="recent-check-status" role="status">{reading ? "Checking recent agreement records…" : checkedAt ? `Checked at ${checkedAt}.${unavailable ? ` ${unavailable} record${unavailable === 1 ? " is" : "s are"} unavailable.` : ""}` : unavailable ? "The records could not be checked. Refresh to try again." : ""}</p>
     {warning && <p className="recent-storage-warning" role="status">{warning}</p>}
+    </div>}</div>
   </section>;
 }

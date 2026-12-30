@@ -83,9 +83,13 @@ The live community supports authenticated profile editing, public briefs, privat
 
 The connection panel separately displays the signed-in community account. Reconnecting with a different wallet clears the previous community session, and changing authenticated users resets account-specific views and pending reads.
 
+Click the signed-in wallet button in the navigation to open **Your profile** or **Sign out** from any page. Sign-out clears the community session in this browser, the workspace's connected-wallet state, private views, and chat drafts. It also prevents a pending simulation from requesting a later wallet transaction. It does not lock Rabby or revoke the wallet extension's site permissions. If server confirmation is unavailable after the local session is removed, the interface reports that distinction.
+
 After selecting a professional, the brief owner can use **Prepare agreement** from the selected brief or work request. The application rechecks ownership and the selected request, then fills the editable professional address, budget, and terms. The client must confirm the payment address and choose a separate reviewer. Preparation creates no contract, deposit, or signature request.
 
 **Recent agreements** keeps up to 12 successfully created or opened agreement IDs in browser storage, scoped to Base Sepolia and the configured escrow. Existing locally saved terms contribute their IDs without copying their contents. Status and amount are read from the contract; roles follow the connected wallet. Unavailable reads show an error instead of a cached status. This list is local browser history, not a complete wallet index or cloud-synced account history.
+
+The recent-agreement section is collapsed by default. Open its heading to see saved records and refresh controls. It makes no history-related RPC requests while collapsed and checks the records again when reopened.
 
 The migration enables row-level policies and restricts column updates. A platform profile or database role cannot confer authority over deposited assets.
 

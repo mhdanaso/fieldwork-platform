@@ -26,6 +26,7 @@ async function setup(page: Page, options: { professional?: boolean; legacy?: boo
   const session = { user, access_token: `${Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url")}.${Buffer.from(JSON.stringify({ sub: id, aud: "authenticated", exp: Math.floor(Date.now() / 1000) + 3600 })).toString("base64url")}.fixture`, refresh_token: "not-a-real-token", token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600 };
   const writes: string[] = [];
   const sourceReads: string[] = [];
+  let agreementReads = 0;
   let selected = true;
   let failId = "";
   let holdBrief = false;
@@ -89,6 +90,7 @@ async function setup(page: Page, options: { professional?: boolean; legacy?: boo
         const call = decodeFunctionData({ abi: escrowAbi, data: tx.data });
         if (call.functionName === "cancellations") return ok(encodeFunctionResult({ abi: escrowAbi, functionName: "cancellations", result: ["0x0000000000000000000000000000000000000000", 0n] }));
         if (call.functionName === "getAgreement") {
+          agreementReads++;
           const id = String(call.args[0]);
           if (!["1", "2"].includes(id) || failId === id) return { jsonrpc: "2.0", id: request.id, error: { code: -32000, message: "Fixture record unavailable" } };
           return ok(encodeFunctionResult({ abi: escrowAbi, functionName: "getAgreement", result: { client: clientAddress, professional: professionalAddress, reviewer: reviewerAddress, amount: 100n * 10n ** 18n, dueAt: 1800000000n, reviewWindow: 172800n, disputeWindow: 604800n, submittedAt: 1790000000n, disputedAt: id === "2" ? 1790000100n : 0n, termsHash: `0x${"a".repeat(64)}`, evidenceHash: `0x${"b".repeat(64)}`, state: id === "1" ? 5 : 6 } }));
@@ -100,12 +102,16 @@ async function setup(page: Page, options: { professional?: boolean; legacy?: boo
   });
   await page.goto("/live");
   await expect(page.locator(".community-account")).toContainText(address);
-  return { writes, sourceReads, unselect: () => { selected = false; }, fail: (id: string) => { failId = id; }, holdBrief: () => { holdBrief = true; }, heldBriefs: () => heldBriefs, releaseBrief };
+  return { writes, sourceReads, agreementReads: () => agreementReads, unselect: () => { selected = false; }, fail: (id: string) => { failId = id; }, holdBrief: () => { holdBrief = true; }, heldBriefs: () => heldBriefs, releaseBrief };
 }
 async function openAgreement(page: Page, id: string) {
   await page.getByRole("button", { name: "Read & manage", exact: true }).click();
   await page.getByLabel("Agreement ID", { exact: true }).fill(id);
   await page.getByRole("button", { name: "Read contract state", exact: false }).click();
+}
+async function showRecent(page: Page) {
+  const toggle = page.getByRole("button", { name: "Recent agreements", exact: true });
+  if (await toggle.getAttribute("aria-expanded") === "false") await toggle.click();
 }
 test.beforeEach(({ baseURL }) => {
   test.skip(!origin || !contract, "Local public integration configuration is needed for interception.");
@@ -168,10 +174,12 @@ test("recent agreements persist across reloads, recompute roles, and do not reta
   const fixture = await setup(page);
   await page.getByRole("button", { name: "Connect a wallet", exact: true }).click();
   await openAgreement(page, "001");
+  await showRecent(page);
   let row = page.getByRole("article", { name: "Recent agreement 1", exact: true });
   await expect(row).toContainText("Settled");
   await expect(row).toContainText("Your role: Client");
   await page.reload();
+  await showRecent(page);
   row = page.getByRole("article", { name: "Recent agreement 1", exact: true });
   await expect(row).toContainText("Settled");
   await page.getByRole("button", { name: "Connect a wallet", exact: true }).click();
@@ -188,6 +196,7 @@ test("recent agreements persist across reloads, recompute roles, and do not reta
 
 test("existing saved terms import only IDs for the configured escrow", async ({ page }) => {
   await setup(page, { legacy: true });
+  await showRecent(page);
   const row = page.getByRole("article", { name: "Recent agreement 2", exact: true });
   await expect(row).toContainText("Refunded");
   await page.locator(".recent-agreements").screenshot({ path: "test-results/recent-agreements.png" });
@@ -199,6 +208,27 @@ test("existing saved terms import only IDs for the configured escrow", async ({ 
 test("a storage failure preserves the verified recent record for the current page session", async ({ page }) => {
   await setup(page, { blockedStorage: true });
   await openAgreement(page, "1");
+  await showRecent(page);
   await expect(page.getByRole("article", { name: "Recent agreement 1", exact: true })).toContainText("Settled");
   await expect(page.locator(".recent-storage-warning")).toContainText("until you close this page");
+});
+
+test("recent agreements stay collapsed without RPC reads and are checked again when reopened", async ({ page }) => {
+  const fixture = await setup(page, { legacy: true });
+  const toggle = page.getByRole("button", { name: "Recent agreements", exact: true });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(toggle).toContainText("1");
+  await expect(page.getByRole("article", { name: "Recent agreement 2", exact: true })).toHaveCount(0);
+  expect(fixture.agreementReads()).toBe(0);
+  await page.locator(".recent-agreements").screenshot({ path: "test-results/recent-collapsed.png" });
+  await toggle.focus(); await page.keyboard.press("Enter");
+  const row = page.getByRole("article", { name: "Recent agreement 2", exact: true });
+  await expect(row).toContainText("Refunded");
+  await toggle.click();
+  await expect(row).toHaveCount(0);
+  fixture.fail("2");
+  await toggle.click();
+  await expect(row).toContainText("Could not read this record");
+  await expect(row.getByText("Refunded", { exact: true })).toHaveCount(0);
+  expect(fixture.writes).toEqual([]);
 });
