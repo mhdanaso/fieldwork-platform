@@ -5,6 +5,7 @@ import "./studio.css";
 import "./refined.css";
 import "./hero-folio.css";
 import "./typography.css";
+import "./live-workspace.css";
 import { themeBootstrap } from "@/lib/theme";
 import { SiteEffects } from "@/components/site-effects";
 import { RoomProvider } from "@/components/room-provider";

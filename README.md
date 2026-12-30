@@ -32,6 +32,8 @@ Example changes stay in browser storage. Reset them from **My workspace → Rese
 
 The `/live` workspace contains separate, actual wallet/contract interactions. It never substitutes example data for a failed network request. Public verification lives at `/live/receipt/[agreementId]` and requires no wallet.
 
+![Testnet workspace with account, token tools, and public settlement records](docs/screenshots/live-workspace.png)
+
 Two 100 FIELDTEST agreements completed owner-operated Base Sepolia tests: a client-approved payout and a disputed delivery followed by a full reviewer-resolved refund. Read the [on-chain validation record](docs/TESTNET_VALIDATION.md), [payout receipt](https://fieldwork-platform.vercel.app/live/receipt/1), and [refund receipt](https://fieldwork-platform.vercel.app/live/receipt/2). These are tests using three owner-controlled addresses, not customer activity.
 
 Copy `.env.example` to `.env.local` and configure the integrations you need:
@@ -97,9 +99,9 @@ The migration enables row-level policies and restricts column updates. A platfor
 
 Apply `supabase/migrations/002_brief_messages.sql` **once, after migration 001**, in the same Supabase project's SQL Editor. It adds a message table and participant access policies. Existing profiles, briefs, contracts, and public environment variables stay in place; no Realtime publication is required.
 
-In **Live community → Work requests**, choose **Message professional** or **Message client**, or use the floating **Messages** button. Conversations belong to a specific work application. Only that applicant and the brief owner can read or send messages through the application policies; a reviewer is not automatically a conversation participant. Messages are plain text, up to 2,000 characters, and stored in Supabase, without end-to-end encryption. The panel shows the latest 50 messages and refreshes every 10 seconds while open and visible. Up to 100 recent applications are listed. Drafts stay in page memory, are preserved after failed sends, and clear when the authenticated user changes.
+In **Live community → Work requests**, choose **Message professional** or **Message client**, or use **Messages** beside the workspace's network label. Conversations belong to a specific work application. Only that applicant and the brief owner can read or send messages through the application policies; a reviewer is not automatically a conversation participant. Messages are plain text, up to 2,000 characters, and stored in Supabase, without end-to-end encryption. The panel shows the latest 50 messages and refreshes every 10 seconds while open and visible. Up to 100 recent applications are listed. Drafts stay in page memory, are preserved after failed sends, and clear when the authenticated user changes.
 
-The UI reports confirmed sends and missing setup explicitly. The production messaging flow still needs a two-account owner check after the migration is applied and the new release is deployed. Local database tests execute both actual migrations against disposable PostgreSQL and verify participant access, separate conversations, sender integrity, immutable timestamps and messages, and anonymous denial.
+The UI reports confirmed sends and missing setup explicitly. The owner reports that the live chat works after applying the migration. Local database tests execute both actual migrations against disposable PostgreSQL and verify participant access, separate conversations, sender integrity, immutable timestamps and messages, and anonymous denial.
 
 ## Agreement workflow
 

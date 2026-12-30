@@ -63,17 +63,17 @@ The navigation wallet button opens **Your profile** and **Sign out**. Sign-out c
 3. Refresh the page, reopen the conversation, and confirm both messages remain. Use the conversation refresh button or allow up to 10 seconds for a new message to appear while the panel is open.
 4. Sign out and switch to the reviewer ending `5DDd`. Connect and sign in again. The client/professional conversation must not appear in **Messages**.
 
-Sending a community message uses no token payment or on-chain transaction. This live authenticated check remains pending until the owner confirms the result; fixture-based browser tests and local database policy tests are separate evidence.
+Sending a community message uses no token payment or on-chain transaction. The owner reported on December 30 that live chat was tested and works. The individual reply, refresh, and reviewer-isolation results were not separately reported; the local browser and database tests provide additional evidence of message handling and participant access.
 
-## Release checks on December 29
+## Release checks
 
-The visual release includes graphite/porcelain light and dark themes, an interactive project folio, consistent wallet/profile access, staggered reveals, scroll-linked progress, and private application messages. The owner reports applying migration `002_brief_messages.sql` successfully. After deployment, verify a client-to-professional message, a reply, refresh persistence, and reviewer isolation. This production messaging check is separate from the already completed application-selection test and local message fixtures.
+The visual release includes graphite/porcelain light and dark themes, an interactive project folio, consistent wallet/profile access, staggered reveals, scroll-linked progress, and private application messages. The testnet workspace groups community, agreement creation, management, and policy into one navigation rail, with separate wallet and test-token panels and direct access to public settlement receipts. On phones, account and token shortcuts lead to the relevant tools below the working area. The owner reports applying migration `002_brief_messages.sql` successfully and testing the live chat.
 
 | Check | Result |
 | --- | --- |
 | Production build and TypeScript | Passed |
 | Contract regression tests | 17 passed |
-| Local browser regression tests | 40 verified across the full suite and focused reruns, including navigation sign-out, account/session reset, pending-simulation cancellation, collapsed recent records, themes, responsive layouts, keyboard controls, chat, and agreement workflows |
+| Local browser regression tests | 41 verified across the full suite and focused reruns, including the reorganized workspace and mobile account shortcuts, navigation sign-out, account/session reset, pending-simulation cancellation, collapsed recent records, themes, responsive layouts, keyboard controls, chat, and agreement workflows |
 | Local message database policies | 6 passed against both actual migrations in disposable PostgreSQL |
 | Browser deployment inputs match compiled contracts | Passed |
 | Production payment and refund receipts, without wallet/login | Both passed |
@@ -82,7 +82,7 @@ The visual release includes graphite/porcelain light and dark themes, an interac
 | Redesigned key routes at 320, 768, 1024, and 1440px | No horizontal overflow |
 | Production Supabase public reads and anonymous request denial | Passed |
 | Authenticated community application and selection workflow | Completed by the owner; refresh persistence and reviewer isolation reported; public selected brief independently read |
-| Production project messages | Migration applied according to the owner; owner-operated two-account check pending after deployment |
+| Production project messages | Migration applied; owner reports chat works. Individual participant-isolation results are covered by the local database tests. |
 
 Production receipt captures: [payment](screenshots/testnet-payout.png) and [refund](screenshots/testnet-refund.png). These are actual public contract reads; wallet-deployment, profile-feedback, agreement-preparation, and recent-record browser tests use isolated fixtures.
 

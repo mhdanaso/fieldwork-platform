@@ -65,7 +65,7 @@ test("theme follows system preference, persists a choice, and updates native con
   await expect(page).toHaveURL(/\/live#wallet-access$/);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(await page.locator("html").evaluate(element => getComputedStyle(element).colorScheme)).toBe("dark");
-  const colors = await page.locator(".live-tabs button").first().evaluate(element => ({ text: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }));
+  const colors = await page.locator(".workspace-section-nav button:not(.active)").first().evaluate(element => ({ text: getComputedStyle(element).color, background: getComputedStyle(element).backgroundColor }));
   expect(colors.background).toBe("rgba(0, 0, 0, 0)");
 });
 
@@ -79,6 +79,26 @@ test("visitors can preview the project without signing in and the chat explains 
   await expect(dialog.getByRole("heading", { name: "Start with a hello.", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Open private messages", exact: true })).toBeFocused();
+});
+
+test("workspace navigation keeps account tools separate and exposes agreement verification on phones", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/live?section=manage");
+  await expect(page.getByRole("heading", { name: "Manage agreements", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Open an agreement.", exact: true })).toBeVisible();
+  const account = page.locator("#wallet-access");
+  const tokens = page.locator("#test-token-access");
+  await expect(account.getByRole("button", { name: "Connect a wallet", exact: true })).toBeVisible();
+  await expect(tokens.getByRole("heading", { name: "Test tokens", exact: true })).toBeVisible();
+  expect(await page.locator(".agreement-reader").evaluate(element => element.getBoundingClientRect().top < document.getElementById("wallet-access")!.getBoundingClientRect().top)).toBe(true);
+  await expect(page.getByRole("link", { name: /Payment released/ })).toHaveAttribute("href", /\/live\/receipt\/1$/);
+  await expect(page.getByRole("link", { name: /Dispute resolved/ })).toHaveAttribute("href", /\/live\/receipt\/2$/);
+  await page.getByRole("link", { name: "Account", exact: true }).click();
+  await expect(page).toHaveURL(/#wallet-access$/);
+  await page.getByRole("button", { name: "Create agreement", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Create an agreement", exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
 test("an application opens its private conversation and confirms a sent message", async ({ page }) => {

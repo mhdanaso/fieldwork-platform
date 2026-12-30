@@ -125,7 +125,8 @@ test("the navigation account menu signs out, clears wallet state and private vie
   await expect(trigger).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("menuitem", { name: "Your profile", exact: false })).toBeFocused();
-  await page.keyboard.press("End");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Sign out", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("link", { name: "Sign in with wallet", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Connect a wallet", exact: true })).toBeVisible();

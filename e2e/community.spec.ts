@@ -68,7 +68,7 @@ test("mobile navigation works and key screens fit the viewport", async ({ page }
 });
 test("unconfigured live services cannot pretend to accept payments", async ({ page }) => {
   await page.goto("/live");
-  await expect(page.getByText("Actual testnet workspace", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Testnet workspace", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Create agreement", exact: true }).click();
   await expect(page.getByRole("button", { name: "Create testnet agreement", exact: false })).toBeDisabled();
 });
